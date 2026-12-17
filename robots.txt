@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://corretta-piloto.vercel.app/sitemap.xml
