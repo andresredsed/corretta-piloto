@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Corretta — piloto ecommerce</title>
+<meta name="claude:search" content="Prototipo navegable de una tienda online de moda femenina de verano: catálogo de vestidos y tops de verano, ficha de producto con tallas, carrito, checkout con pasarela de pago en modo demo, registro de usuarias y favoritos. Incluye un backstore para controlar inventario por talla, procesar pedidos y ver clientes. Estilo minimalista, fondo hueso con tipografía negra en mayúsculas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f8f7f3;--bg2:#f1efe9;--ink:#141414;--mut:#77736c;--line:#d9d6cf;--sea:var(--ink);--sea2:var(--bg2);--pop:#a3311f;--ok:#1f8a5b}
+:root[data-theme]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 Inter,system-ui,sans-serif;font-weight:400;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3{line-height:1.08;margin:0;font-weight:500}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:0;border:1px solid var(--ink);background:none;padding:0 20px;text-transform:uppercase;letter-spacing:.06em;font-size:13px;font-weight:500;transition:background .2s,color .2s}button:hover{background:var(--ink);color:var(--bg)}.x:hover,.qty button:hover,.util button:hover,.card .ph:hover,.chip:hover{background:none;color:var(--ink)}
+button.pri{background:var(--ink);color:var(--bg)}button.pri:hover{background:var(--bg);color:var(--ink)}
+input,select,textarea{font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--line);background:var(--bg);width:100%}
+:focus-visible{outline:2px solid var(--sea);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}.scroll{overflow-x:auto}
+.demo{font-size:13px;color:var(--mut)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.bar{background:var(--bg);color:var(--mut);border-bottom:1px solid var(--line);letter-spacing:.08em;text-transform:uppercase;font-size:11px;text-align:center;font-size:14px;padding:8px 16px}
+header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:20px;min-height:84px}
+.logo{font-family:Inter,sans-serif;font-weight:500;font-size:34px;letter-spacing:.01em;text-transform:uppercase;text-decoration:none;color:var(--ink)}.logo img{height:42px;width:auto;display:block}@media(max-width:900px){.logo img{height:34px}}.slash{color:var(--line);font-size:28px;font-weight:300}
+nav.main{display:flex;gap:2px;flex-wrap:wrap;align-items:center;margin-right:auto}nav.main i{color:var(--line);font-style:normal}.util{display:flex;align-items:center;gap:4px}.util i{color:var(--mut);font-style:normal;font-size:10px}
+nav a,.util a,.util button{text-transform:uppercase;letter-spacing:.06em;font-size:13px;font-weight:500}nav a,.ico,.util a,.util button{color:var(--ink);text-decoration:none;padding:10px 10px;font-size:15px;border:0;background:none;min-height:44px;display:inline-flex;align-items:center;gap:6px}
+nav a[aria-current=page]{box-shadow:inset 0 -1px var(--ink)}
+.ico svg{width:20px;height:20px}
+.badge{background:var(--ink);color:var(--bg);font-size:12px;border-radius:99px;padding:0 7px;line-height:20px}
+@media(max-width:900px){nav.main,.slash{display:none}.logo{font-size:26px;margin-right:auto}}@media(max-width:480px){.util .hideS,.util i{display:none}}
+</style>
+<div class="bar">Piloto Corretta · pagos con Culqi en modo prueba, no se realizan cobros reales</div>
+<header><div class="wrap">
+<a class="logo" href="#tienda" aria-label="Corretta, inicio"><img src="img/logo.png" alt="Corretta"></a><span class="slash">/</span>
+<nav class="main">
+<a href="#tienda" data-v="tienda">Nuevo</a><i>/</i><a href="#tienda" data-cat="Vestidos">Vestidos</a><i>/</i><a href="#tienda" data-cat="Tops">Tops</a><i>/</i><a href="#backstore" data-v="backstore">Backstore</a>
+</nav>
+<div class="util"><a class="hideS" href="#favoritos">Favoritos<span id="favN"></span></a><i>•</i><a href="#cuenta">Cuenta</a><i>•</i><button class="ico" id="cartBtn" style="border:0;padding:0 10px">Bolsa (<span id="cartN">0</span>)</button></div>
+</div></header>
+
+<main>
+<!-- TIENDA -->
+<section id="v-tienda" class="view">
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.25fr);min-height:min(80vh,760px);background:var(--bg);border-bottom:1px solid var(--line)}.crumb{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.hero .txt{padding:clamp(32px,6vw,88px) 20px clamp(32px,6vw,88px) max(20px,calc((100vw - 1240px)/2 + 20px));display:flex;flex-direction:column;justify-content:center;gap:20px}
+.hero h1{font-size:clamp(36px,4.8vw,62px);font-weight:500;text-transform:uppercase;letter-spacing:-.015em;line-height:1.02}
+.hero p{max-width:26em;margin:0;color:var(--mut);font-size:16px}
+.hero .pics{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px 12px 12px 0}
+.hero img{width:100%;height:100%;object-fit:cover;display:block}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.hero .pics{height:62vh}}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:56px 0 0;padding-bottom:28px}.meta{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0;margin-bottom:36px;font-size:13px;text-transform:uppercase;letter-spacing:.06em}.meta .n{color:var(--mut)}.meta i{color:var(--mut);font-style:normal;font-size:10px}
+.filters h2{font-size:clamp(26px,3.2vw,40px);text-transform:uppercase;letter-spacing:-.01em;width:100%}
+.chip{min-height:36px;border:0;padding:0 4px;color:var(--mut)}.chip:hover{background:none;color:var(--ink)}.chip[aria-pressed=true]{color:var(--ink);box-shadow:inset 0 -1px var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:48px 28px;margin-bottom:96px}
+.card{position:relative}
+.card .ph{aspect-ratio:3/4;overflow:hidden;background:var(--bg2);cursor:pointer;display:block;width:100%;padding:0;border:0}
+.card img{width:100%;height:100%;object-fit:cover;transition:transform .5s}.card .ph:hover img{transform:scale(1.04)}
+.card h3{font-size:17px;margin:18px 0 6px;font-weight:500}.card .sz,.card .co{font-size:14px;margin-top:4px}.card .sz s{color:var(--line)}.card .acts{display:grid;grid-template-columns:1fr 44px;gap:12px;margin-top:16px}.card .acts .fav{position:static;border:1px solid var(--ink);border-radius:0;background:none;color:var(--ink)}
+.card .pr{font-size:16px;margin-bottom:10px}
+.fav{position:absolute;top:8px;right:8px;width:44px;height:44px;padding:0;border:0;border-radius:99px;background:rgba(255,255,255,.9);color:#141414;display:grid;place-items:center}
+.fav svg{width:22px;height:22px}.fav[aria-pressed=true] svg{fill:currentColor}.card .acts .fav:hover{background:var(--ink);color:var(--bg)}
+.tag{position:absolute;left:8px;top:8px;background:var(--ink);color:var(--bg);font-size:13px;padding:2px 8px}
+.empty{padding:48px 0;color:var(--mut)}
+</style>
+<div class="hero">
+<div class="txt">
+<div class="crumb">Inicio / Nuevo / Verano 2027</div>
+<h1>La colección de verano</h1>
+<p>Vestidos y tops strapless de caída ligera, pensados para el calor de Lima. Tops a S/ 35, vestidos a S/ 85.</p>
+<div><button class="pri" onclick="document.getElementById('cat').scrollIntoView({behavior:'smooth'})">Ver la colección</button></div>
+</div>
+<div class="pics"><img src="img/vestido-lunares.jpg" alt="Vestido strapless blanco con lunares negros frente al mar"><img src="img/top-lunares-navy.jpg" alt="Top peplum azul marino con lunares blancos y short blanco"></div>
+</div>
+<div class="wrap" id="cat">
+<div class="filters"><div class="crumb" style="width:100%">Inicio / Nuevo /</div><h2>Colección verano</h2></div><div class="meta"><b style="font-weight:500">Filtrar</b><span id="chips"></span><i>•</i><span class="n" id="nItems"></span><i>•</i><span>Vista grilla</span></div>
+<div class="grid" id="grid"></div>
+</div>
+</section>
+
+<!-- FAVORITOS -->
+<section id="v-favoritos" class="view" hidden>
+<div class="wrap"><div class="filters"><h2>Mis favoritos</h2></div><div id="favBox"></div></div>
+</section>
+
+<!-- CUENTA -->
+<section id="v-cuenta" class="view" hidden>
+<style>
+.acc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;padding:48px 0 80px}
+@media(max-width:760px){.acc{grid-template-columns:1fr}}
+.box{border:1px solid var(--line);padding:28px}
+.box h2{font-size:22px;margin-bottom:16px;text-transform:uppercase;letter-spacing:.01em}.box{background:var(--bg)}
+label{display:block;font-size:14px;color:var(--mut);margin:12px 0 4px}
+.row{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
+.msg{color:var(--pop);font-size:14px;min-height:22px;margin-top:8px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-weight:500;color:var(--mut);font-size:14px}
+.st{display:inline-block;font-size:13px;padding:2px 10px;border-radius:99px;background:var(--sea2)}
+.st.Pagado{background:#fde7e2;color:#8a2a1a}.st.Enviado{background:#dce9f3;color:#1d4a6e}.st.Entregado{background:#dff3e9;color:#155c3d}.st.Preparando{background:#fff1d6;color:#7a5300}
+</style>
+<div class="wrap"><div id="accBox"></div></div>
+</section>
+
+<!-- CHECKOUT -->
+<section id="v-checkout" class="view" hidden>
+<style>
+.co{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:40px;padding:40px 0 80px}
+@media(max-width:860px){.co{grid-template-columns:1fr}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}@media(max-width:520px){.two{grid-template-columns:1fr}}
+.sum{background:var(--bg2);padding:24px;align-self:start}
+.li{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.li img{width:64px;height:84px;object-fit:cover}
+.tot{display:flex;justify-content:space-between;padding:8px 0}.tot.big{font-size:20px;font-weight:600;border-top:1px solid var(--ink);margin-top:8px;padding-top:14px}
+.opt{display:flex;gap:12px;align-items:center;border:1px solid var(--line);padding:12px;margin:8px 0;cursor:pointer}.opt input{width:20px;min-height:20px}
+</style>
+<div class="wrap"><div id="coBox"></div></div>
+</section>
+
+<!-- BACKSTORE -->
+<section id="v-backstore" class="view" hidden>
+<style>
+.adm{display:grid;grid-template-columns:200px minmax(0,1fr);min-height:80vh}
+.side{background:var(--bg2);color:var(--ink);padding:24px 0;border-right:1px solid var(--line)}
+.side button{display:block;width:100%;text-align:left;border:0;color:var(--mut);padding:0 24px}.side button:hover{background:none;color:var(--ink)}
+.side button[aria-current=true]{color:var(--ink);box-shadow:inset 2px 0 var(--ink)}
+.side p{padding:0 24px;font-size:13px;opacity:.7;margin:0 0 16px}
+.pane{padding:32px clamp(16px,3vw,40px) 64px}
+.pane h2{font-size:clamp(24px,2.8vw,34px);margin-bottom:20px;text-transform:uppercase}
+@media(max-width:760px){.adm{grid-template-columns:1fr}.side{display:flex;overflow-x:auto;padding:0}.side p{display:none}.side button{width:auto;flex:none;white-space:nowrap}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px;margin-bottom:32px}
+.kpi{border-top:1px solid var(--ink);padding:14px 0}.kpi b{display:block;font-size:34px;font-weight:500}.kpi span{color:var(--mut);font-size:14px}
+.stk{width:64px;min-height:40px;padding:4px 6px;text-align:center}
+.thumb{width:44px;height:58px;object-fit:cover;display:block}
+.low{color:var(--pop);font-weight:600}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 24px}
+.flow span{background:var(--bg2);padding:8px 12px;font-size:14px}.flow i{color:var(--mut);font-style:normal}
+.hint{background:var(--sea2);padding:14px 16px;font-size:14px;margin-bottom:24px}
+</style>
+<div class="adm">
+<div class="side" id="side"><p>Backstore · demo</p></div>
+<div class="pane" id="pane"></div>
+</div>
+</section>
+</main>
+
+<style>
+footer{background:var(--bg);color:var(--ink);padding:48px 0;border-top:1px solid var(--line);font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+footer .wrap{display:flex;gap:24px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+footer a{color:var(--ink)}
+footer .logo{color:var(--ink);font-size:26px;margin:0}
+</style>
+<footer><div class="wrap"><img src="img/logo.png" alt="Corretta" style="height:44px;width:auto;display:block"><span>Lima, Perú · Prototipo piloto, fotos y stock de ejemplo</span><a href="#backstore">Ir al backstore</a></div></footer>
+
+<!-- DRAWERS / MODALS -->
+<style>
+.scrim{position:fixed;inset:0;background:rgba(10,15,20,.45);z-index:40}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--bg);z-index:41;display:flex;flex-direction:column;box-shadow:-8px 0 30px rgba(0,0,0,.15)}
+.drawer .hd{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}
+.drawer .bd{padding:8px 20px;overflow:auto;flex:1}.drawer .ft{padding:20px;border-top:1px solid var(--line)}
+.modal{position:fixed;z-index:41;left:50%;top:50%;transform:translate(-50%,-50%);width:min(960px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;background:var(--bg)}
+.pd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.pd img{width:100%;height:100%;object-fit:cover;display:block;max-height:86vh}
+.pd .in{padding:32px;display:flex;flex-direction:column;gap:14px}
+.pd h2{font-size:clamp(28px,3vw,38px)}
+@media(max-width:700px){.pd{grid-template-columns:1fr}.pd img{max-height:52vh}}
+.sizes{display:flex;gap:8px;flex-wrap:wrap}.sizes button{min-width:52px;padding:0 10px;border-color:var(--line)}
+.sizes button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sizes button:disabled{opacity:.35;text-decoration:line-through;cursor:not-allowed}
+.x{border:0;font-size:26px;padding:0 10px}
+.qty{display:inline-flex;align-items:center;border:1px solid var(--line)}.qty button{border:0;min-height:36px;padding:0 10px}
+.culqi{width:min(420px,calc(100% - 24px))}
+.culqi .top{background:#00a19b;color:#fff;padding:18px 22px}
+.culqi .top b{font-size:20px}
+.culqi .bd{padding:20px 22px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;z-index:60;font-size:15px}
+</style>
+<div id="layer"></div>
+<div id="toast" class="toast" hidden></div>
+
+<script>
+{
+const KEY='corretta-demo-v1';
+const SIZES=['XS','S','M','L','XL'];
+const seed=()=>({
+ products:[
+  {id:'vestido-lunares',name:'Vestido Strapless Lunares',cat:'Vestidos',price:85,img:'img/vestido-lunares.jpg',color:'Blanco / lunares negros',desc:'Vestido strapless largo con cuerpo fruncido elástico y falda con volante. Liviano, ideal para playa y ciudad.',stock:{XS:5,S:5,M:5,L:5,XL:5},active:true},
+  {id:'top-paisley',name:'Top Peplum Paisley',cat:'Tops',price:35,img:'img/top-paisley.jpg',color:'Celeste paisley',desc:'Top strapless con cuerpo fruncido y peplum fruncido. Combina con pantalón de lino o falda.',stock:{XS:5,S:5,M:5,L:5,XL:5},active:true},
+  {id:'top-floral',name:'Top Peplum Floral',cat:'Tops',price:35,img:'img/top-floral.jpg',color:'Durazno floral',desc:'Top strapless con cuerpo fruncido y peplum en estampado floral suave. En la foto, con falda tiered terracota (no incluida).',stock:{XS:5,S:5,M:5,L:5,XL:5},active:true},
+  {id:'top-lunares-navy',name:'Top Peplum Lunares',cat:'Tops',price:35,img:'img/top-lunares-navy.jpg',color:'Azul marino / lunares blancos',desc:'Top strapless con cuerpo fruncido y peplum en lunares clásicos. Va con short de lino o jeans.',stock:{XS:5,S:5,M:5,L:5,XL:5},active:true}
+ ],
+ users:[],session:null,cart:[],guestFavs:[],orders:[],seq:1000,
+ cfg:{delivery:null,culqiMode:'Prueba',whatsapp:''}
+});
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))||seed()}catch(e){S=seed()}
+if(self.claude?.hot?.data?.S)S=self.claude.hot.data.S;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+self.claude?.hot?.snapshot?.(()=>({S}));
+
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>n==null?'Por definir':'S/ '+Number(n).toFixed(2);
+const P=id=>S.products.find(p=>p.id===id);
+const me=()=>S.users.find(u=>u.email===S.session);
+const favs=()=>me()?me().favs:S.guestFavs;
+const totalStock=p=>SIZES.reduce((a,s)=>a+(+p.stock[s]||0),0);
+const heart='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>';
+let toastT;const toast=m=>{const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2400)};
+const close=()=>{$('layer').innerHTML=''};
+const layer=h=>{$('layer').innerHTML='<div class="scrim" data-close></div>'+h};
+
+function counts(){
+ const n=S.cart.reduce((a,i)=>a+i.q,0);$('cartN').textContent=n;
+ const f=favs().length;$('favN').textContent=f?' ('+f+')':'';
+}
+
+/* ---------- tienda ---------- */
+let filt='Todo';
+function card(p){
+ const out=totalStock(p)===0, on=favs().includes(p.id);
+ return `<div class="card"><button class="ph" data-open="${esc(p.id)}" aria-label="Ver ${esc(p.name)}"><img src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy"></button>
+ ${out?'<span class="tag">Agotado</span>':''}
+ <h3>${esc(p.name)}</h3><div class="pr">${money(p.price)}</div>
+ <div class="sz">Tallas: ${SIZES.map(s=>(+p.stock[s]||0)>0?s:'<s>'+s+'</s>').join('&nbsp;&nbsp;&nbsp;')}</div><div class="co">Color: ${esc(p.color)}</div>
+ <div class="acts"><button data-open="${esc(p.id)}" ${out?'disabled':''}>${out?'Agotado':'Agregar a la bolsa'}</button><button class="fav" data-fav="${esc(p.id)}" aria-pressed="${on}" aria-label="Guardar en favoritos">${heart}</button></div></div>`;
+}
+function renderShop(){
+ const cats=['Todo',...new Set(S.products.filter(p=>p.active).map(p=>p.cat))];
+ $('chips').innerHTML=cats.map(c=>`<button class="chip" data-cat="${esc(c)}" aria-pressed="${c===filt}">${esc(c)}</button>`).join(' ');
+ const list=S.products.filter(p=>p.active&&(filt==='Todo'||p.cat===filt));
+ $('nItems').textContent=list.length+(list.length===1?' prenda':' prendas');$('grid').innerHTML=list.map(card).join('')||'<p class="empty">No hay productos activos en esta categoría.</p>';
+}
+function openProduct(id){
+ const p=P(id);let size=null;
+ const draw=()=>{layer(`<div class="modal" role="dialog" aria-label="${esc(p.name)}"><div class="pd"><img src="${esc(p.img)}" alt="${esc(p.name)}"><div class="in">
+ <div style="display:flex;justify-content:space-between"><span class="demo">${esc(p.cat)}</span><button class="x" data-close aria-label="Cerrar">×</button></div>
+ <h2>${esc(p.name)}</h2><div style="font-size:22px">${money(p.price)}</div>
+ <p style="margin:0;color:var(--mut)">${esc(p.desc)}</p><div><b>Color:</b> ${esc(p.color)}</div>
+ <div><div style="margin-bottom:8px"><b>Talla</b></div><div class="sizes">${SIZES.map(s=>`<button data-size="${s}" aria-pressed="${s===size}" ${(+p.stock[s]||0)<1?'disabled':''}>${s}</button>`).join('')}</div>
+ ${size?`<div class="demo" style="margin-top:6px">${p.stock[size]} disponibles en ${size}</div>`:''}</div>
+ <div class="row" style="margin-top:8px"><button class="pri" id="addBtn" style="flex:1" ${p.price==null?'disabled':''}>${p.price==null?'Precio por definir':'Agregar al carrito'}</button>
+ <button class="fav" style="position:static;border:1px solid var(--line)" data-fav="${esc(p.id)}" aria-pressed="${favs().includes(p.id)}" aria-label="Favorito">${heart}</button></div>
+ <div class="msg" id="pmsg"></div></div></div></div>`);
+ $('layer').querySelectorAll('[data-size]').forEach(b=>b.onclick=()=>{size=b.dataset.size;draw()});
+ $('addBtn').onclick=()=>{if(!size){$('pmsg').textContent='Elige una talla';return}addCart(p.id,size);close();openCart()};
+ };draw();
+}
+function addCart(id,size){
+ const p=P(id),it=S.cart.find(i=>i.id===id&&i.size===size);
+ const have=it?it.q:0;if(have+1>(+p.stock[size]||0)){toast('No hay más stock en '+size);return}
+ it?it.q++:S.cart.push({id,size,q:1});save();counts();
+}
+function toggleFav(id){
+ if(!me()){toast('Crea tu cuenta o inicia sesión para guardar favoritos');location.hash='cuenta';close();return}
+ const f=me().favs,i=f.indexOf(id);i<0?f.push(id):f.splice(i,1);save();counts();route(true);
+ $('layer').querySelectorAll('[data-fav]').forEach(b=>b.setAttribute('aria-pressed',f.includes(b.dataset.fav)));
+}
+const sub=()=>S.cart.reduce((a,i)=>a+(P(i.id)?.price||0)*i.q,0);
+function openCart(){
+ layer(`<aside class="drawer" role="dialog" aria-label="Carrito"><div class="hd"><h2 style="font-size:24px">Tu carrito</h2><button class="x" data-close aria-label="Cerrar">×</button></div>
+ <div class="bd">${S.cart.length?S.cart.map((i,k)=>{const p=P(i.id);return `<div class="li"><img src="${esc(p.img)}" alt=""><div><div>${esc(p.name)}</div><div class="demo">Talla ${i.size}</div>
+ <span class="qty"><button data-q="${k}" data-d="-1" aria-label="Menos">−</button><span>${i.q}</span><button data-q="${k}" data-d="1" aria-label="Más">+</button></span></div><div>${money(p.price*i.q)}</div></div>`}).join(''):'<p class="empty">Tu carrito está vacío.</p>'}</div>
+ ${S.cart.length?`<div class="ft"><div class="tot big" style="border:0;margin:0;padding-top:0"><span>Subtotal</span><span>${money(sub())}</span></div><button class="pri" style="width:100%" id="goCo">Ir a pagar</button></div>`:''}</aside>`);
+ $('layer').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const i=S.cart[b.dataset.q];const d=+b.dataset.d;
+  if(d>0&&i.q+1>(+P(i.id).stock[i.size]||0)){toast('Sin más stock');return}
+  i.q+=d;if(i.q<1)S.cart.splice(b.dataset.q,1);save();counts();openCart()});
+ const g=$('goCo');if(g)g.onclick=()=>{close();location.hash='checkout'};
+}
+
+/* ---------- favoritos ---------- */
+function renderFavs(){
+ if(!me()){$('favBox').innerHTML='<p class="empty">Inicia sesión para ver y guardar tus favoritos. <a href="#cuenta">Ir a mi cuenta</a></p>';return}
+ const l=me().favs.map(P).filter(Boolean);
+ $('favBox').innerHTML=l.length?'<div class="grid">'+l.map(card).join('')+'</div>':'<p class="empty">Aún no guardas favoritos. Toca el corazón en cualquier prenda.</p>';
+}
+
+/* ---------- cuenta ---------- */
+function renderAcc(){
+ const u=me();
+ if(!u){$('accBox').innerHTML=`<div class="acc">
+ <form class="box" id="fLogin"><h2>Iniciar sesión</h2><label for="lEmail">Correo</label><input id="lEmail" type="email" required autocomplete="email">
+ <label for="lPass">Contraseña</label><input id="lPass" type="password" required><div class="msg" id="lMsg"></div><div class="row"><button class="pri">Entrar</button></div></form>
+ <form class="box" id="fReg"><h2>Crear cuenta</h2><label for="rName">Nombre</label><input id="rName" required autocomplete="name">
+ <label for="rEmail">Correo</label><input id="rEmail" type="email" required autocomplete="email"><label for="rPhone">Celular</label><input id="rPhone" type="tel" autocomplete="tel">
+ <label for="rPass">Contraseña</label><input id="rPass" type="password" minlength="6" required><div class="msg" id="rMsg"></div><div class="row"><button class="pri">Registrarme</button></div>
+ <p class="demo">Demo: las cuentas se guardan solo en este navegador. En producción, Supabase Auth.</p></form></div>`;
+ $('fLogin').onsubmit=e=>{e.preventDefault();const u=S.users.find(x=>x.email===$('lEmail').value.trim().toLowerCase()&&x.pass===$('lPass').value);
+  if(!u){$('lMsg').textContent='Correo o contraseña incorrectos';return}login(u)};
+ $('fReg').onsubmit=e=>{e.preventDefault();const em=$('rEmail').value.trim().toLowerCase();
+  if(S.users.some(x=>x.email===em)){$('rMsg').textContent='Ese correo ya está registrado';return}
+  const u={name:$('rName').value.trim(),email:em,phone:$('rPhone').value.trim(),pass:$('rPass').value,favs:[...S.guestFavs],created:Date.now()};
+  S.users.push(u);login(u);toast('Cuenta creada, bienvenida '+u.name)};
+ return}
+ const os=S.orders.filter(o=>o.email===u.email);
+ $('accBox').innerHTML=`<div class="acc"><div class="box"><h2>Hola, ${esc(u.name)}</h2><p style="margin:0">${esc(u.email)}<br>${esc(u.phone)}</p>
+ <div class="row"><a href="#favoritos"><button>Mis favoritos (${u.favs.length})</button></a><button id="out">Cerrar sesión</button></div></div>
+ <div class="box"><h2>Mis pedidos</h2>${os.length?`<div class="scroll"><table><tr><th>Pedido</th><th>Fecha</th><th>Total</th><th>Estado</th></tr>${os.map(o=>`<tr><td>#${o.id}</td><td>${new Date(o.date).toLocaleDateString('es-PE')}</td><td>${money(o.total)}</td><td><span class="st ${o.status}">${o.status}</span></td></tr>`).join('')}</table></div>`:'<p class="empty" style="padding:0">Aún no tienes pedidos.</p>'}</div></div>`;
+ $('out').onclick=()=>{S.session=null;save();counts();renderAcc()};
+}
+function login(u){S.session=u.email;save();counts();toast('Sesión iniciada');location.hash==='#cuenta'?renderAcc():route()}
+
+/* ---------- checkout ---------- */
+const DIST=['Miraflores','San Isidro','Barranco','Surco','San Borja','La Molina','Lince','Jesús María','Magdalena','Pueblo Libre','San Miguel','Otro distrito de Lima'];
+function renderCo(){
+ if(!S.cart.length){$('coBox').innerHTML='<p class="empty">Tu carrito está vacío. <a href="#tienda">Volver a la tienda</a></p>';return}
+ const u=me()||{};const del=S.cfg.delivery;
+ $('coBox').innerHTML=`<div class="co"><form id="fCo"><h2 style="font-size:34px;margin-bottom:8px">Checkout</h2>
+ ${me()?'':'<p class="demo">Compra como invitada o <a href="#cuenta">inicia sesión</a> para ver el pedido en tu cuenta.</p>'}
+ <h3 style="margin-top:20px">Datos de contacto</h3>
+ <div class="two"><div><label for="cName">Nombre completo</label><input id="cName" required value="${esc(u.name)}"></div>
+ <div><label for="cPhone">Celular</label><input id="cPhone" type="tel" required value="${esc(u.phone)}"></div></div>
+ <label for="cEmail">Correo</label><input id="cEmail" type="email" required value="${esc(u.email)}">
+ <div class="two"><div><label for="cDoc">Tipo de comprobante</label><select id="cDoc"><option>Boleta</option><option>Factura</option></select></div>
+ <div><label for="cDocN">DNI / RUC</label><input id="cDocN" required inputmode="numeric"></div></div>
+ <h3 style="margin-top:24px">Entrega</h3>
+ <label class="opt"><input type="radio" name="ship" value="Delivery" checked> Delivery Lima Metropolitana · <b>${money(del)}</b></label>
+ <div class="two"><div><label for="cDist">Distrito</label><select id="cDist">${DIST.map(d=>`<option>${d}</option>`).join('')}</select></div>
+ <div><label for="cRef">Referencia</label><input id="cRef"></div></div>
+ <label for="cAddr">Dirección</label><input id="cAddr" required autocomplete="street-address">
+ <h3 style="margin-top:24px">Pago con Culqi</h3>
+ ${['Tarjeta de crédito o débito','Yape','PagoEfectivo'].map((m,i)=>`<label class="opt"><input type="radio" name="pay" value="${m}" ${i?'':'checked'}> ${m}</label>`).join('')}
+ <div class="msg" id="coMsg"></div><button class="pri" style="width:100%;margin-top:12px">Pagar ${money(sub()+(+del||0))}</button></form>
+ <div class="sum"><h3 style="margin-bottom:8px">Resumen</h3>${S.cart.map(i=>{const p=P(i.id);return `<div class="li"><img src="${esc(p.img)}" alt=""><div>${esc(p.name)}<div class="demo">Talla ${i.size} · x${i.q}</div></div><div>${money(p.price*i.q)}</div></div>`}).join('')}
+ <div class="tot" style="margin-top:12px"><span>Subtotal</span><span>${money(sub())}</span></div><div class="tot"><span>Delivery</span><span>${money(del)}</span></div>
+ <div class="tot big"><span>Total</span><span>${money(sub()+(+del||0))}</span></div><p class="demo">Precios incluyen IGV.</p></div></div>`;
+ $('fCo').onsubmit=e=>{e.preventDefault();const f=e.target;culqi({name:$('cName').value.trim(),phone:$('cPhone').value.trim(),email:$('cEmail').value.trim().toLowerCase(),doc:$('cDoc').value+' '+$('cDocN').value.trim(),dist:$('cDist').value,addr:$('cAddr').value.trim(),ref:$('cRef').value.trim(),pay:f.pay.value})};
+}
+function culqi(d){
+ const total=sub()+(+S.cfg.delivery||0);
+ layer(`<div class="modal culqi" role="dialog" aria-label="Culqi Checkout"><div class="top"><div style="display:flex;justify-content:space-between;align-items:center"><b>Culqi Checkout</b><button class="x" data-close style="color:#fff" aria-label="Cerrar">×</button></div><div>Corretta · ${money(total)}</div></div>
+ <div class="bd"><p style="margin-top:0">Método: <b>${esc(d.pay)}</b></p><p class="demo">Simulación del modal de Culqi. En producción se abre Culqi Checkout con la llave pública y el cargo se confirma en el servidor vía webhook. Aquí no se ingresa ni se guarda ningún dato de tarjeta.</p>
+ <div class="row"><button class="pri" id="ok" style="flex:1">Simular pago aprobado</button><button id="ko">Simular rechazo</button></div></div></div>`);
+ $('ok').onclick=()=>placeOrder(d,total);
+ $('ko').onclick=()=>{close();$('coMsg').textContent='Pago rechazado por el emisor (simulación). No se creó el pedido.'};
+}
+function placeOrder(d,total){
+ for(const i of S.cart){if((+P(i.id).stock[i.size]||0)<i.q){close();$('coMsg').textContent='Stock insuficiente en '+P(i.id).name+' '+i.size;return}}
+ S.cart.forEach(i=>P(i.id).stock[i.size]-=i.q);
+ const o={id:++S.seq,date:Date.now(),...d,items:S.cart.map(i=>({id:i.id,name:P(i.id).name,size:i.size,q:i.q,price:P(i.id).price})),sub:sub(),delivery:S.cfg.delivery,total,status:'Pagado',charge:'chr_test_'+Math.random().toString(36).slice(2,12)};
+ S.orders.unshift(o);S.cart=[];save();counts();
+ layer(`<div class="modal" style="width:min(520px,calc(100% - 24px));padding:32px"><h2 style="font-size:32px">Gracias por tu compra</h2><p>Pedido <b>#${o.id}</b> confirmado por ${money(o.total)}. Te escribiremos al ${esc(o.phone)} para coordinar la entrega en ${esc(o.dist)}.</p>
+ <div class="row"><button class="pri" data-close onclick="location.hash='tienda'">Seguir comprando</button><button data-close onclick="location.hash='backstore'">Verlo en el backstore</button></div></div>`);
+}
+
+/* ---------- backstore ---------- */
+const TABS=['Resumen','Inventario','Pedidos','Clientes','Configuración','Ruta técnica'];let tab='Resumen';
+const FLOW=['Pagado','Preparando','Enviado','Entregado','Cancelado'];
+function renderAdm(){
+ $('side').innerHTML='<p>Backstore · demo</p>'+TABS.map(t=>`<button data-tab="${t}" aria-current="${t===tab}">${t}</button>`).join('');
+ const pane=$('pane');const paid=S.orders.filter(o=>o.status!=='Cancelado');
+ if(tab==='Resumen'){
+  const rev=paid.reduce((a,o)=>a+o.total,0),units=paid.reduce((a,o)=>a+o.items.reduce((b,i)=>b+i.q,0),0);
+  const low=S.products.flatMap(p=>SIZES.filter(s=>(+p.stock[s]||0)<=2).map(s=>({p,s})));
+  const pend=S.orders.filter(o=>o.status==='Pagado'||o.status==='Preparando');
+  pane.innerHTML=`<h2>Resumen</h2><p class="demo">Las cifras se calculan con los pedidos de prueba que hagas en esta demo. Empiezan en cero.</p>
+  <div class="kpis"><div class="kpi"><b>${money(rev)}</b><span>Ventas</span></div><div class="kpi"><b>${paid.length}</b><span>Pedidos</span></div>
+  <div class="kpi"><b>${paid.length?money(rev/paid.length):'—'}</b><span>Ticket promedio</span></div><div class="kpi"><b>${units}</b><span>Unidades vendidas</span></div>
+  <div class="kpi"><b>${S.users.length}</b><span>Clientas registradas</span></div></div>
+  <h3 style="margin-bottom:10px">Por despachar (${pend.length})</h3>${pend.length?ordTable(pend):'<p class="demo">Nada pendiente.</p>'}
+  <h3 style="margin:28px 0 10px">Stock bajo (≤ 2)</h3>${low.length?'<ul>'+low.map(x=>`<li class="low">${esc(x.p.name)} · ${x.s}: ${x.p.stock[x.s]}</li>`).join('')+'</ul>':'<p class="demo">Sin alertas.</p>'}`;
+ }
+ if(tab==='Inventario'){
+  pane.innerHTML=`<h2>Inventario</h2><p class="demo">Stock inicial de ejemplo (5 por talla). Edita precios y unidades directamente; se descuentan solos con cada venta.</p>
+  <div class="scroll"><table><tr><th></th><th>Producto</th><th>Categoría</th><th>Precio S/</th>${SIZES.map(s=>`<th>${s}</th>`).join('')}<th>Total</th><th>Activo</th></tr>
+  ${S.products.map((p,k)=>`<tr><td><img class="thumb" src="${esc(p.img)}" alt=""></td><td>${esc(p.name)}<div class="demo">${esc(p.color)}</div></td><td>${esc(p.cat)}</td>
+  <td><input class="stk" style="width:84px" type="number" min="0" step="0.5" data-pk="${k}" data-f="price" value="${p.price??''}" aria-label="Precio ${esc(p.name)}"></td>
+  ${SIZES.map(s=>`<td><input class="stk ${(+p.stock[s]||0)<=2?'low':''}" type="number" min="0" data-pk="${k}" data-s="${s}" value="${+p.stock[s]||0}" aria-label="Stock ${s}"></td>`).join('')}
+  <td><b>${totalStock(p)}</b></td><td><input type="checkbox" style="width:22px;min-height:22px" data-pk="${k}" data-f="active" ${p.active?'checked':''} aria-label="Activo"></td></tr>`).join('')}</table></div>
+  <form class="box" id="fNew" style="margin-top:32px;max-width:640px"><h3 style="font-size:22px">Nuevo producto</h3>
+  <div class="two"><div><label for="nName">Nombre</label><input id="nName" required></div><div><label for="nCat">Categoría</label><select id="nCat"><option>Tops</option><option>Vestidos</option><option>Faldas</option></select></div>
+  <div><label for="nPrice">Precio S/</label><input id="nPrice" type="number" min="0" step="0.5"></div><div><label for="nColor">Color</label><input id="nColor"></div></div>
+  <label for="nDesc">Descripción</label><textarea id="nDesc" rows="2"></textarea><label for="nImg">Foto</label><input id="nImg" type="file" accept="image/*" required>
+  <div class="row"><button class="pri">Crear producto</button></div></form>`;
+  pane.querySelectorAll('input[data-pk]').forEach(inp=>inp.onchange=()=>{const p=S.products[inp.dataset.pk];
+   if(inp.dataset.s)p.stock[inp.dataset.s]=Math.max(0,parseInt(inp.value)||0);
+   else if(inp.dataset.f==='price')p.price=inp.value===''?null:+inp.value;else p.active=inp.checked;save();renderAdm();renderShop()});
+  $('fNew').onsubmit=e=>{e.preventDefault();const file=$('nImg').files[0];const rd=new FileReader();
+   rd.onload=()=>{const name=$('nName').value.trim();S.products.push({id:name.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-')+'-'+Date.now().toString(36),name,cat:$('nCat').value,price:$('nPrice').value===''?null:+$('nPrice').value,img:rd.result,color:$('nColor').value.trim(),desc:$('nDesc').value.trim(),stock:{XS:0,S:0,M:0,L:0,XL:0},active:true});
+    save();renderAdm();renderShop();toast('Producto creado. Carga su stock por talla.')};rd.readAsDataURL(file)};
+ }
+ if(tab==='Pedidos'){pane.innerHTML='<h2>Pedidos</h2><div class="flow">'+FLOW.slice(0,4).map(f=>`<span>${f}</span>`).join('<i>→</i>')+'</div>'+(S.orders.length?ordTable(S.orders,true):'<p class="demo">Aún no hay pedidos. Haz una compra de prueba en la tienda.</p>')}
+ if(tab==='Clientes'){pane.innerHTML='<h2>Clientes</h2>'+(S.users.length?`<div class="scroll"><table class="stack"><tr><th>Nombre</th><th>Correo</th><th>Celular</th><th>Pedidos</th><th>Comprado</th><th>Favoritos</th></tr>${S.users.map(u=>{const os=S.orders.filter(o=>o.email===u.email&&o.status!=='Cancelado');return `<tr><td>${esc(u.name)}</td><td>${esc(u.email)}</td><td>${esc(u.phone)}</td><td>${os.length}</td><td>${money(os.reduce((a,o)=>a+o.total,0))}</td><td>${u.favs.length}</td></tr>`}).join('')}</table></div>`:'<p class="demo">Aún no hay clientas registradas.</p>')}
+ if(tab==='Configuración'){pane.innerHTML=`<h2>Configuración</h2><form class="box" id="fCfg" style="max-width:560px">
+  <label for="gDel">Tarifa de delivery Lima (S/)</label><input id="gDel" type="number" min="0" step="0.5" value="${S.cfg.delivery??''}" placeholder="Por definir">
+  <label for="gWa">WhatsApp de atención</label><input id="gWa" type="tel" value="${esc(S.cfg.whatsapp)}" placeholder="Por definir">
+  <label>Culqi</label><div class="hint" style="margin:0">Entorno: <b>${S.cfg.culqiMode}</b>. Las llaves se cargan como variables de entorno en Vercel, nunca en el navegador ni en el chat.</div>
+  <div class="row"><button class="pri">Guardar</button><button type="button" id="reset">Reiniciar demo</button></div></form>`;
+  $('fCfg').onsubmit=e=>{e.preventDefault();S.cfg.delivery=$('gDel').value===''?null:+$('gDel').value;S.cfg.whatsapp=$('gWa').value.trim();save();toast('Configuración guardada')};
+  $('reset').onclick=()=>{S=seed();save();counts();renderAdm();renderShop();toast('Demo reiniciada')};
+ }
+ if(tab==='Ruta técnica'){pane.innerHTML=`<h2>Ruta técnica a producción</h2>
+  <div class="hint">Stack: Next.js en Vercel · Supabase (Postgres, Auth, Storage) · Culqi API v2 · Resend para correos. Desarrollo en rama con pull request.</div>
+  <h3 style="margin-bottom:8px">Tablas</h3><div class="scroll"><table><tr><th>Tabla</th><th>Para qué</th></tr>
+  ${[['products','nombre, categoría, precio, fotos, activo'],['variants','producto × talla, SKU y stock'],['customers','perfil ligado a Supabase Auth'],['favorites','clienta × producto'],['carts / cart_items','carrito persistente'],['orders / order_items','pedido, entrega, comprobante, estado'],['payments','charge_id de Culqi, estado, webhook'],['inventory_moves','historial de entradas, ventas y ajustes']].map(r=>`<tr><td><code>${r[0]}</code></td><td>${r[1]}</td></tr>`).join('')}</table></div>
+  <h3 style="margin:24px 0 8px">Flujo de pago</h3><div class="flow">${['Culqi Checkout genera token','API crea el cargo con llave secreta','Webhook confirma','Pedido pasa a Pagado y descuenta stock','Correo a clienta y alerta al backstore'].map(x=>`<span>${x}</span>`).join('<i>→</i>')}</div>
+  <p class="demo">El stock se descuenta en el servidor dentro de una transacción para evitar vender dos veces la última unidad.</p>`}
+ $('side').querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;renderAdm()});
+ pane.querySelectorAll('[data-st]').forEach(sel=>sel.onchange=()=>{const o=S.orders.find(x=>x.id==sel.dataset.st);
+  if(sel.value==='Cancelado'&&o.status!=='Cancelado')o.items.forEach(i=>{const p=P(i.id);if(p)p.stock[i.size]=(+p.stock[i.size]||0)+i.q});
+  o.status=sel.value;save();renderAdm();toast('Pedido #'+o.id+' → '+o.status)});
+ pane.querySelectorAll('[data-od]').forEach(b=>b.onclick=()=>orderDetail(+b.dataset.od));
+}
+function ordTable(l,full){
+ return `<div class="scroll"><table><tr><th>Pedido</th><th>Fecha</th><th>Clienta</th><th>Distrito</th><th>Pago</th><th>Total</th><th>Estado</th><th></th></tr>
+ ${l.map(o=>`<tr><td>#${o.id}</td><td>${new Date(o.date).toLocaleString('es-PE',{dateStyle:'short',timeStyle:'short'})}</td><td>${esc(o.name)}</td><td>${esc(o.dist)}</td><td>${esc(o.pay)}</td><td>${money(o.total)}</td>
+ <td><select data-st="${o.id}" style="min-height:38px;padding:4px 8px" aria-label="Estado">${FLOW.map(f=>`<option ${f===o.status?'selected':''}>${f}</option>`).join('')}</select></td><td><button data-od="${o.id}" style="min-height:38px">Ver</button></td></tr>`).join('')}</table></div>`;
+}
+function orderDetail(id){
+ const o=S.orders.find(x=>x.id===id);
+ layer(`<aside class="drawer" role="dialog" aria-label="Pedido ${o.id}"><div class="hd"><h2 style="font-size:24px">Pedido #${o.id}</h2><button class="x" data-close aria-label="Cerrar">×</button></div><div class="bd">
+ <p><span class="st ${o.status}">${o.status}</span></p><p><b>${esc(o.name)}</b><br>${esc(o.email)} · ${esc(o.phone)}<br>${esc(o.doc)}</p>
+ <p><b>Entrega:</b> ${esc(o.addr)}, ${esc(o.dist)}${o.ref?'<br>Ref.: '+esc(o.ref):''}</p>
+ ${o.items.map(i=>`<div class="tot"><span>${esc(i.name)} · ${i.size} × ${i.q}</span><span>${money(i.price*i.q)}</span></div>`).join('')}
+ <div class="tot"><span>Delivery</span><span>${money(o.delivery)}</span></div><div class="tot big"><span>Total</span><span>${money(o.total)}</span></div>
+ <p class="demo">Pago: ${esc(o.pay)} · Culqi ${esc(o.charge)} (simulado)</p></div></aside>`);
+}
+
+/* ---------- routing ---------- */
+const VIEWS=['tienda','favoritos','cuenta','checkout','backstore'];
+function route(keep){
+ const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'tienda';
+ document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
+ document.querySelectorAll('nav.main a').forEach(a=>a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ ({tienda:renderShop,favoritos:renderFavs,cuenta:renderAcc,checkout:renderCo,backstore:renderAdm})[v]();
+ if(!keep)window.scrollTo(0,0);counts();
+}
+addEventListener('hashchange',()=>{close();route()});
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-open],[data-fav],[data-cat],[data-close]');if(!t)return;
+ if(t.dataset.open)openProduct(t.dataset.open);
+ else if(t.dataset.fav)toggleFav(t.dataset.fav);
+ else if(t.dataset.cat){filt=t.dataset.cat;renderShop()}
+ else if(t.hasAttribute('data-close')&&(t===e.target||t.classList.contains('x')||t.tagName==='BUTTON'))close();
+});
+addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+$('cartBtn').onclick=openCart;
+route();
+}
+</script>
+</body>
+</html>
