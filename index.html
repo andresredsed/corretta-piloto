@@ -72,7 +72,7 @@ nav a[aria-current=page]{box-shadow:inset 0 -1px var(--ink)}
 .badge{background:var(--ink);color:var(--bg);font-size:12px;border-radius:99px;padding:0 7px;line-height:20px}
 @media(max-width:900px){nav.main,.slash{display:none}.logo{font-size:26px;margin-right:auto}}@media(max-width:480px){.util .hideS,.util i{display:none}}
 </style>
-<div class="bar">Piloto Corretta · pagos con Culqi en modo prueba, no se realizan cobros reales</div>
+<div class="bar" id="topBar">Envío gratis en Lima por compras desde S/ 100</div>
 <header><div class="wrap">
 <a class="logo" href="#tienda" aria-label="Corretta, inicio"><img src="img/logo.png" alt="Corretta" width="168" height="42"></a><span class="slash">/</span>
 <nav class="main">
@@ -252,6 +252,13 @@ const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>n==null?'Por definir':'S/ '+Number(n).toFixed(2);
 const P=id=>S.products.find(p=>p.id===id);
+let LIVE=false,CFG={shipping:{lima:10,freeFrom:100},districts:null,culqiMode:'Prueba'};
+const shipFor=s=>s>=CFG.shipping.freeFrom?0:CFG.shipping.lima;
+async function api(path,body,headers){
+ const r=await fetch('/api/'+path,body===undefined?{headers}:{method:'POST',headers:{'Content-Type':'application/json',...headers},body:JSON.stringify(body)});
+ const d=await r.json().catch(()=>({error:'Respuesta inválida del servidor'}));
+ if(!r.ok&&!d.error)d.error='Error '+r.status;return Object.assign(d,{_status:r.status});
+}
 const me=()=>S.users.find(u=>u.email===S.session);
 const favs=()=>me()?me().favs:S.guestFavs;
 const totalStock=p=>SIZES.reduce((a,s)=>a+(+p.stock[s]||0),0);
@@ -354,7 +361,7 @@ function login(u){S.session=u.email;save();counts();toast('Sesión iniciada');lo
 const DIST=['Miraflores','San Isidro','Barranco','Surco','San Borja','La Molina','Lince','Jesús María','Magdalena','Pueblo Libre','San Miguel','Otro distrito de Lima'];
 function renderCo(){
  if(!S.cart.length){$('coBox').innerHTML='<p class="empty">Tu carrito está vacío. <a href="#tienda">Volver a la tienda</a></p>';return}
- const u=me()||{};const del=S.cfg.delivery;
+ const u=me()||{};const del=shipFor(sub());const DL=CFG.districts||DIST;
  $('coBox').innerHTML=`<div class="co"><form id="fCo"><h2 style="font-size:34px;margin-bottom:8px">Checkout</h2>
  ${me()?'':'<p class="demo">Compra como invitada o <a href="#cuenta">inicia sesión</a> para ver el pedido en tu cuenta.</p>'}
  <h3 style="margin-top:20px">Datos de contacto</h3>
@@ -364,20 +371,21 @@ function renderCo(){
  <div class="two"><div><label for="cDoc">Tipo de comprobante</label><select id="cDoc"><option>Boleta</option><option>Factura</option></select></div>
  <div><label for="cDocN">DNI / RUC</label><input id="cDocN" required inputmode="numeric"></div></div>
  <h3 style="margin-top:24px">Entrega</h3>
- <label class="opt"><input type="radio" name="ship" value="Delivery" checked> Delivery Lima Metropolitana · <b>${money(del)}</b></label>
- <div class="two"><div><label for="cDist">Distrito</label><select id="cDist">${DIST.map(d=>`<option>${d}</option>`).join('')}</select></div>
+ <label class="opt"><input type="radio" name="ship" value="Delivery" checked> Delivery Lima Metropolitana · <b>${del?money(del):'Gratis'}</b></label>
+ <p class="demo" style="margin:4px 0 0">${del?`Envío gratis desde ${money(CFG.shipping.freeFrom)}. Te faltan ${money(CFG.shipping.freeFrom-sub())}.`:'Tu pedido tiene envío gratis.'} Por ahora solo despachamos en Lima Metropolitana.</p>
+ <div class="two"><div><label for="cDist">Distrito</label><select id="cDist" required><option value="">Elige tu distrito</option>${DL.map(d=>`<option>${esc(d)}</option>`).join('')}</select></div>
  <div><label for="cRef">Referencia</label><input id="cRef"></div></div>
  <label for="cAddr">Dirección</label><input id="cAddr" required autocomplete="street-address">
- <h3 style="margin-top:24px">Pago con Culqi</h3>
- ${['Tarjeta de crédito o débito','Yape','PagoEfectivo'].map((m,i)=>`<label class="opt"><input type="radio" name="pay" value="${m}" ${i?'':'checked'}> ${m}</label>`).join('')}
- <div class="msg" id="coMsg"></div><button class="pri" style="width:100%;margin-top:12px">Pagar ${money(sub()+(+del||0))}</button></form>
+ <h3 style="margin-top:24px">Pago</h3>
+ <p class="demo" style="margin:0">Pagas con tarjeta de crédito o débito, o con Yape, en la ventana segura de Culqi. Corretta no ve ni guarda los datos de tu tarjeta.${CFG.culqiMode==='Prueba'?' <b>Modo prueba:</b> no se realizan cobros reales.':''}</p>
+ <div class="msg" id="coMsg" role="alert"></div><button class="pri" id="payBtn" style="width:100%;margin-top:12px">Pagar ${money(sub()+del)}</button></form>
  <div class="sum"><h3 style="margin-bottom:8px">Resumen</h3>${S.cart.map(i=>{const p=P(i.id);return `<div class="li"><img src="${esc(p.img)}" alt=""><div>${esc(p.name)}<div class="demo">Talla ${i.size} · x${i.q}</div></div><div>${money(p.price*i.q)}</div></div>`}).join('')}
- <div class="tot" style="margin-top:12px"><span>Subtotal</span><span>${money(sub())}</span></div><div class="tot"><span>Delivery</span><span>${money(del)}</span></div>
- <div class="tot big"><span>Total</span><span>${money(sub()+(+del||0))}</span></div><p class="demo">Precios incluyen IGV.</p></div></div>`;
- $('fCo').onsubmit=e=>{e.preventDefault();const f=e.target;culqi({name:$('cName').value.trim(),phone:$('cPhone').value.trim(),email:$('cEmail').value.trim().toLowerCase(),doc:$('cDoc').value+' '+$('cDocN').value.trim(),dist:$('cDist').value,addr:$('cAddr').value.trim(),ref:$('cRef').value.trim(),pay:f.pay.value})};
+ <div class="tot" style="margin-top:12px"><span>Subtotal</span><span>${money(sub())}</span></div><div class="tot"><span>Delivery</span><span>${del?money(del):'Gratis'}</span></div>
+ <div class="tot big"><span>Total</span><span>${money(sub()+del)}</span></div><p class="demo">Precios incluyen IGV.</p></div></div>`;
+ $('fCo').onsubmit=e=>{e.preventDefault();const f=e.target;const d={name:$('cName').value.trim(),phone:$('cPhone').value.trim(),email:$('cEmail').value.trim().toLowerCase(),docType:$('cDoc').value,docNumber:$('cDocN').value.trim(),dist:$('cDist').value,addr:$('cAddr').value.trim(),ref:$('cRef').value.trim()};d.doc=d.docType+' '+d.docNumber;LIVE?payLive(d):culqi(d)};
 }
 function culqi(d){
- const total=sub()+(+S.cfg.delivery||0);
+ d.pay='Simulado';const total=sub()+shipFor(sub());
  layer(`<div class="modal culqi" role="dialog" aria-label="Culqi Checkout"><div class="top"><div style="display:flex;justify-content:space-between;align-items:center"><b>Culqi Checkout</b><button class="x" data-close style="color:#fff" aria-label="Cerrar">×</button></div><div>Corretta · ${money(total)}</div></div>
  <div class="bd"><p style="margin-top:0">Método: <b>${esc(d.pay)}</b></p><p class="demo">Simulación del modal de Culqi. En producción se abre Culqi Checkout con la llave pública y el cargo se confirma en el servidor vía webhook. Aquí no se ingresa ni se guarda ningún dato de tarjeta.</p>
  <div class="row"><button class="pri" id="ok" style="flex:1">Simular pago aprobado</button><button id="ko">Simular rechazo</button></div></div></div>`);
@@ -387,10 +395,129 @@ function culqi(d){
 function placeOrder(d,total){
  for(const i of S.cart){if((+P(i.id).stock[i.size]||0)<i.q){close();$('coMsg').textContent='Stock insuficiente en '+P(i.id).name+' '+i.size;return}}
  S.cart.forEach(i=>P(i.id).stock[i.size]-=i.q);
- const o={id:++S.seq,date:Date.now(),...d,items:S.cart.map(i=>({id:i.id,name:P(i.id).name,size:i.size,q:i.q,price:P(i.id).price})),sub:sub(),delivery:S.cfg.delivery,total,status:'Pagado',charge:'chr_test_'+Math.random().toString(36).slice(2,12)};
+ const o={id:++S.seq,date:Date.now(),...d,items:S.cart.map(i=>({id:i.id,name:P(i.id).name,size:i.size,q:i.q,price:P(i.id).price})),sub:sub(),delivery:shipFor(sub()),total,status:'Pagado',charge:'chr_test_'+Math.random().toString(36).slice(2,12)};
  S.orders.unshift(o);S.cart=[];save();counts();
  layer(`<div class="modal" style="width:min(520px,calc(100% - 24px));padding:32px"><h2 style="font-size:32px">Gracias por tu compra</h2><p>Pedido <b>#${o.id}</b> confirmado por ${money(o.total)}. Te escribiremos al ${esc(o.phone)} para coordinar la entrega en ${esc(o.dist)}.</p>
  <div class="row"><button class="pri" data-close onclick="location.hash='tienda'">Seguir comprando</button><button data-close onclick="location.hash='backstore'">Verlo en el backstore</button></div></div>`);
+}
+
+/* ---------- pago real con Culqi ---------- */
+const loadScript=src=>new Promise((ok,ko)=>{if(document.querySelector(`script[src="${src}"]`))return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>ko(new Error('No se pudo cargar '+src));document.head.appendChild(s)});
+let PAY=null; // {order, customer, deviceId, token}
+async function payLive(d){
+ const btn=$('payBtn'),msg=$('coMsg');msg.textContent='';btn.disabled=true;btn.textContent='Preparando tu pago…';
+ const reset=()=>{btn.disabled=false;btn.textContent='Pagar '+money(sub()+shipFor(sub()))};
+ try{
+  const o=await api('order',{items:S.cart.map(i=>({id:i.id,size:i.size,q:i.q})),customer:{name:d.name,email:d.email,phone:d.phone,docType:d.docType,docNumber:d.docNumber,district:d.dist,address:d.addr,reference:d.ref}});
+  if(o.error){msg.textContent=o.error;reset();if(o._status===409)refreshProducts();return}
+  await Promise.all([loadScript('https://checkout.culqi.com/js/v4'),loadScript('https://3ds.culqi.com')]);
+  PAY={order:o,customer:d,deviceId:null,token:null};
+  try{Culqi3DS.publicKey=CFG.culqiPublicKey;PAY.deviceId=await Culqi3DS.generateDevice()}catch(e){console.warn('3DS device',e)}
+  Culqi.publicKey=CFG.culqiPublicKey;
+  Culqi.settings({title:'Corretta',currency:'PEN',amount:o.amount,description:'Pedido #'+o.id});
+  Culqi.options({lang:'auto',installments:false,paymentMethods:{tarjeta:true,yape:true,bancaMovil:false,agente:false,billetera:false,cuotealo:false},
+   style:{logo:location.origin+'/img/icon-512.png',bannerColor:'#141414',buttonBackground:'#141414',menuColor:'#141414',linksColor:'#141414',buttonTextColor:'#f8f7f3',priceColor:'#141414'}});
+  reset();Culqi.open();
+ }catch(e){console.error(e);msg.textContent='No pudimos abrir la ventana de pago. Revisa tu conexión e inténtalo de nuevo.';reset()}
+}
+window.culqi=async()=>{
+ if(!PAY)return;
+ if(!Culqi.token){if(Culqi.error)$('coMsg').textContent=Culqi.error.user_message||'No se pudo procesar el pago.';return}
+ PAY.token=Culqi.token.id;Culqi.close();await charge();
+};
+async function charge(auth3DS){
+ const msg=$('coMsg');if(msg)msg.textContent='';
+ layer('<div class="modal" style="width:min(420px,calc(100% - 24px));padding:32px;text-align:center"><p style="margin:0">Procesando tu pago…</p><p class="demo">No cierres esta ventana.</p></div>');
+ const r=await api('pay',{orderId:PAY.order.id,token:PAY.token,deviceId:PAY.deviceId,auth3DS});
+ if(r.review){close();Culqi3DS.settings={charge:{totalAmount:PAY.order.amount,returnUrl:location.origin+'/'},card:{email:PAY.customer.email}};Culqi3DS.options={showModal:true,showLoading:true,showIcon:true,closeModalAction:()=>{}};Culqi3DS.initAuthentication(PAY.token);return}
+ close();
+ if(r.error||!r.ok){if(msg)msg.textContent=r.error||'El pago no fue aprobado.';try{Culqi3DS.reset()}catch(e){}return}
+ try{Culqi3DS.reset()}catch(e){}
+ const o=r.order;S.orders.unshift({id:o.id,date:Date.now(),email:o.email,name:o.name,phone:o.phone,dist:o.district,items:o.items,total:o.total,delivery:o.delivery,status:o.status,pay:o.pay});
+ S.cart=[];save();counts();PAY=null;refreshProducts();
+ layer(`<div class="modal" style="width:min(520px,calc(100% - 24px));padding:32px"><h2 style="font-size:32px">Gracias por tu compra</h2><p>Pedido <b>#${o.id}</b> confirmado por ${money(o.total)}. Te enviamos el detalle a ${esc(o.email)} y te escribiremos al ${esc(o.phone)} para coordinar la entrega en ${esc(o.district)}.</p>
+ <div class="row"><button class="pri" data-close onclick="location.hash='tienda'">Seguir comprando</button></div></div>`);
+}
+addEventListener('message',e=>{
+ if(e.origin!==location.origin||!PAY)return;const {parameters3DS,error}=e.data||{};
+ if(parameters3DS)charge(parameters3DS);
+ else if(error){const m=$('coMsg');if(m)m.textContent='No se pudo validar tu tarjeta. Intenta de nuevo o paga con Yape.'}
+});
+async function refreshProducts(){
+ const r=await api('products');if(r.error||!Array.isArray(r.products))return false;
+ S.products=r.products;S.cart=S.cart.filter(i=>P(i.id));save();route(true);return true;
+}
+
+/* ---------- backstore en vivo ---------- */
+let AK=sessionStorage.getItem('corretta-admin')||'',AD=null,atab='Resumen';
+const ATABS=['Resumen','Inventario','Pedidos','Clientes','Configuración'];
+const AFLOW=['Pagado','Preparando','Enviado','Entregado','Cancelado'];
+const adm=body=>api('admin',body,{'x-admin-key':AK});
+async function renderAdmLive(){
+ const side=$('side'),pane=$('pane');
+ if(!AK){side.innerHTML='<p>Backstore</p>';pane.innerHTML=`<form class="box" id="fAk" style="max-width:420px"><h2>Ingresar</h2><label for="akIn">Clave del backstore</label><input id="akIn" type="password" required autocomplete="current-password"><div class="msg" id="akMsg"></div><div class="row"><button class="pri">Entrar</button></div></form>`;
+  $('fAk').onsubmit=async e=>{e.preventDefault();AK=$('akIn').value;const r=await adm({action:'data'});if(r._status===401){AK='';$('akMsg').textContent='Clave incorrecta';return}sessionStorage.setItem('corretta-admin',AK);AD=r.error?null:r;renderAdmLive()};return}
+ if(!AD){pane.innerHTML='<p class="demo">Cargando…</p>';const r=await adm({action:'data'});
+  if(r._status===401){AK='';sessionStorage.removeItem('corretta-admin');return renderAdmLive()}
+  if(r.error){pane.innerHTML=`<h2>Backstore</h2><p class="msg">${esc(r.error)}</p>${/does not exist|no existe/.test(r.error)?'<p>La base de datos está vacía. Créala con el catálogo inicial:</p><button class="pri" id="setup">Inicializar base de datos</button>':''}`;
+   const b=$('setup');if(b)b.onclick=async()=>{b.disabled=true;const s=await adm({action:'setup'});if(s.error){toast(s.error);b.disabled=false;return}toast('Base creada');AD=null;renderAdmLive();refreshProducts()};return}
+  AD=r}
+ side.innerHTML='<p>Backstore</p>'+ATABS.map(t=>`<button data-atab="${t}" aria-current="${t===atab}">${t}</button>`).join('')+'<button id="akOut">Salir</button>';
+ const orders=AD.orders,paid=orders.filter(o=>AFLOW.slice(0,4).includes(o.status));
+ if(atab==='Resumen'){
+  const rev=paid.reduce((a,o)=>a+o.total,0),units=paid.reduce((a,o)=>a+o.items.reduce((b,i)=>b+i.q,0),0);
+  const low=AD.products.filter(p=>p.active).flatMap(p=>SIZES.filter(s=>(+p.stock[s]||0)<=2).map(s=>({p,s})));
+  const pend=orders.filter(o=>o.status==='Pagado'||o.status==='Preparando');
+  pane.innerHTML=`<h2>Resumen</h2><div class="kpis"><div class="kpi"><b>${money(rev)}</b><span>Ventas</span></div><div class="kpi"><b>${paid.length}</b><span>Pedidos pagados</span></div>
+  <div class="kpi"><b>${paid.length?money(rev/paid.length):'—'}</b><span>Ticket promedio</span></div><div class="kpi"><b>${units}</b><span>Unidades vendidas</span></div></div>
+  <h3 style="margin-bottom:10px">Por despachar (${pend.length})</h3>${pend.length?aTable(pend):'<p class="demo">Nada pendiente.</p>'}
+  <h3 style="margin:28px 0 10px">Stock bajo (≤ 2)</h3>${low.length?'<ul>'+low.map(x=>`<li class="low">${esc(x.p.name)} · ${x.s}: ${x.p.stock[x.s]}</li>`).join('')+'</ul>':'<p class="demo">Sin alertas.</p>'}`}
+ if(atab==='Inventario'){
+  pane.innerHTML=`<h2>Inventario</h2><p class="demo">Los cambios se guardan al salir de cada casilla. El stock se descuenta solo con cada pago aprobado y vuelve si cancelas el pedido.</p>
+  <div class="scroll"><table><tr><th></th><th>Producto</th><th>Precio S/</th>${SIZES.map(s=>`<th>${s}</th>`).join('')}<th>Total</th><th>Activo</th></tr>
+  ${AD.products.map((p,k)=>`<tr><td><img class="thumb" src="${esc(p.img)}" alt=""></td><td>${esc(p.name)}<div class="demo">${esc(p.cat)} · ${esc(p.color)}</div></td>
+  <td><input class="stk" style="width:84px" type="number" min="0" step="0.5" data-ak="${k}" data-f="price" value="${p.price??''}" aria-label="Precio ${esc(p.name)}"></td>
+  ${SIZES.map(s=>`<td><input class="stk ${(+p.stock[s]||0)<=2?'low':''}" type="number" min="0" data-ak="${k}" data-s="${s}" value="${+p.stock[s]||0}" aria-label="Stock ${s}"></td>`).join('')}
+  <td><b>${totalStock(p)}</b></td><td><input type="checkbox" style="width:22px;min-height:22px" data-ak="${k}" data-f="active" ${p.active?'checked':''} aria-label="Activo"></td></tr>`).join('')}</table></div>
+  <form class="box" id="fNewL" style="margin-top:32px;max-width:640px"><h3 style="font-size:22px">Nuevo producto</h3>
+  <div class="two"><div><label for="lnName">Nombre</label><input id="lnName" required></div><div><label for="lnCat">Categoría</label><select id="lnCat"><option>Tops</option><option>Vestidos</option><option>Faldas</option></select></div>
+  <div><label for="lnPrice">Precio S/</label><input id="lnPrice" type="number" min="0" step="0.5"></div><div><label for="lnColor">Color</label><input id="lnColor"></div></div>
+  <label for="lnDesc">Descripción</label><textarea id="lnDesc" rows="2"></textarea><label for="lnImg">Foto (img/archivo.jpg del repositorio o URL https)</label><input id="lnImg" required placeholder="img/nuevo-top.jpg">
+  <div class="msg" id="lnMsg"></div><div class="row"><button class="pri">Crear producto</button></div></form>`;
+  pane.querySelectorAll('input[data-ak]').forEach(inp=>inp.onchange=async()=>{const p=AD.products[inp.dataset.ak];
+   if(inp.dataset.s)p.stock[inp.dataset.s]=Math.max(0,parseInt(inp.value)||0);else if(inp.dataset.f==='price')p.price=inp.value===''?null:+inp.value;else p.active=inp.checked;
+   const r=await adm({action:'saveProduct',product:p});toast(r.error||'Guardado');AD=null;renderAdmLive();refreshProducts()});
+  $('fNewL').onsubmit=async e=>{e.preventDefault();const r=await adm({action:'createProduct',product:{name:$('lnName').value,cat:$('lnCat').value,price:$('lnPrice').value,color:$('lnColor').value,desc:$('lnDesc').value,img:$('lnImg').value}});
+   if(r.error){$('lnMsg').textContent=r.error;return}toast('Producto creado. Carga su stock por talla.');AD=null;renderAdmLive();refreshProducts()};
+ }
+ if(atab==='Pedidos')pane.innerHTML='<h2>Pedidos</h2><div class="flow">'+AFLOW.slice(0,4).map(f=>`<span>${f}</span>`).join('<i>→</i>')+'</div>'+(orders.length?aTable(orders):'<p class="demo">Aún no hay pedidos.</p>');
+ if(atab==='Clientes'){const m=new Map();paid.forEach(o=>{const c=m.get(o.email)||{name:o.name,email:o.email,phone:o.phone,n:0,t:0,last:o.created_at};c.n++;c.t+=o.total;m.set(o.email,c)});
+  const l=[...m.values()].sort((a,b)=>b.t-a.t);
+  pane.innerHTML='<h2>Clientes</h2>'+(l.length?`<div class="scroll"><table class="stack"><tr><th>Nombre</th><th>Correo</th><th>Celular</th><th>Pedidos</th><th>Comprado</th><th>Última compra</th></tr>${l.map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(c.email)}</td><td>${esc(c.phone)}</td><td>${c.n}</td><td>${money(c.t)}</td><td>${new Date(c.last).toLocaleDateString('es-PE')}</td></tr>`).join('')}</table></div>`:'<p class="demo">Aún no hay clientas con compras.</p>')}
+ if(atab==='Configuración')pane.innerHTML=`<h2>Configuración</h2><div class="box" style="max-width:560px">
+  <p style="margin:0"><b>Delivery:</b> Lima Metropolitana ${money(CFG.shipping.lima)}, gratis desde ${money(CFG.shipping.freeFrom)}. Provincias: por confirmar.</p>
+  <p><b>Culqi:</b> ${esc(CFG.culqiMode)} · tarjeta y Yape.</p><p class="demo" style="margin:0">Las llaves de Culqi, la base de datos y la clave del backstore se configuran como variables de entorno en Vercel. Las reglas de delivery están en <code>api/_lib.js</code>.</p>
+  <div class="row"><button id="setup2">Revisar estructura de la base</button></div></div>`;
+ side.querySelectorAll('[data-atab]').forEach(b=>b.onclick=()=>{atab=b.dataset.atab;renderAdmLive()});
+ $('akOut').onclick=()=>{AK='';AD=null;sessionStorage.removeItem('corretta-admin');renderAdmLive()};
+ const s2=$('setup2');if(s2)s2.onclick=async()=>{const r=await adm({action:'setup'});toast(r.error||'Base al día')};
+ pane.querySelectorAll('[data-ast]').forEach(sel=>sel.onchange=async()=>{if(sel.value==='Cancelado'&&!confirm('¿Cancelar el pedido #'+sel.dataset.ast+'? El stock vuelve al inventario. El reembolso se hace aparte en CulqiPanel.')){sel.value=sel.dataset.cur;return}
+  const r=await adm({action:'setStatus',id:+sel.dataset.ast,status:sel.value});toast(r.error||'Pedido #'+sel.dataset.ast+' → '+sel.value);AD=null;renderAdmLive();if(sel.value==='Cancelado')refreshProducts()});
+ pane.querySelectorAll('[data-aod]').forEach(b=>b.onclick=()=>aDetail(+b.dataset.aod));
+}
+function aTable(l){
+ return `<div class="scroll"><table><tr><th>Pedido</th><th>Fecha</th><th>Clienta</th><th>Distrito</th><th>Pago</th><th>Total</th><th>Estado</th><th></th></tr>
+ ${l.map(o=>`<tr><td>#${o.id}${o.stock_issue?' <span class="low" title="Faltó stock al confirmar">⚠</span>':''}</td><td>${new Date(o.created_at).toLocaleString('es-PE',{dateStyle:'short',timeStyle:'short'})}</td><td>${esc(o.name)}</td><td>${esc(o.district)}</td><td>${esc(o.pay_method||'—')}</td><td>${money(o.total)}</td>
+ <td>${AFLOW.includes(o.status)?`<select data-ast="${o.id}" data-cur="${esc(o.status)}" style="min-height:38px;padding:4px 8px" aria-label="Estado">${AFLOW.map(f=>`<option ${f===o.status?'selected':''}>${f}</option>`).join('')}</select>`:`<span class="demo">${esc(o.status)}</span>`}</td><td><button data-aod="${o.id}" style="min-height:38px">Ver</button></td></tr>`).join('')}</table></div>`;
+}
+function aDetail(id){
+ const o=AD.orders.find(x=>x.id===id);
+ layer(`<aside class="drawer" role="dialog" aria-label="Pedido ${o.id}"><div class="hd"><h2 style="font-size:24px">Pedido #${o.id}</h2><button class="x" data-close aria-label="Cerrar">×</button></div><div class="bd">
+ <p><span class="st ${esc(o.status)}">${esc(o.status)}</span>${o.stock_issue?' <span class="low">Faltó stock al confirmar el pago</span>':''}</p><p><b>${esc(o.name)}</b><br>${esc(o.email)} · ${esc(o.phone)}<br>${esc(o.doc_type)} ${esc(o.doc_number)}</p>
+ <p><b>Entrega:</b> ${esc(o.address)}, ${esc(o.district)}${o.reference?'<br>Ref.: '+esc(o.reference):''}</p>
+ ${o.items.map(i=>`<div class="tot"><span>${esc(i.name)} · ${esc(i.size)} × ${i.q}</span><span>${money(i.price*i.q)}</span></div>`).join('')}
+ <div class="tot"><span>Delivery</span><span>${o.delivery?money(o.delivery):'Gratis'}</span></div><div class="tot big"><span>Total</span><span>${money(o.total)}</span></div>
+ <p class="demo">Pago: ${esc(o.pay_method||'—')} · Culqi ${esc(o.culqi_charge_id||'—')}${o.culqi_error?'<br>Error: '+esc(o.culqi_error):''}</p></div></aside>`);
 }
 
 /* ---------- backstore ---------- */
@@ -472,7 +599,7 @@ function route(keep){
  const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'tienda';
  document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
  document.querySelectorAll('nav.main a').forEach(a=>a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
- ({tienda:renderShop,favoritos:renderFavs,cuenta:renderAcc,checkout:renderCo,backstore:renderAdm})[v]();
+ ({tienda:renderShop,favoritos:renderFavs,cuenta:renderAcc,checkout:renderCo,backstore:LIVE?renderAdmLive:renderAdm})[v]();
  document.title=({tienda:'Corretta | Vestidos y tops de verano para mujer en Lima',favoritos:'Mis favoritos | Corretta',cuenta:'Mi cuenta | Corretta',checkout:'Checkout | Corretta',backstore:'Backstore | Corretta'})[v];
  if(!keep)window.scrollTo(0,0);counts();
 }
@@ -487,6 +614,15 @@ document.addEventListener('click',e=>{
 addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 $('cartBtn').onclick=openCart;
 route();
+(async()=>{
+ try{
+  const c=await api('config');if(c.error||!c.live)return;
+  CFG={...CFG,...c};
+  LIVE=true;if(CFG.culqiMode==='Prueba')$('topBar').textContent='Tienda en modo prueba · los pagos con Culqi no realizan cobros reales';
+  if(await refreshProducts()){S.cart=S.cart.filter(i=>(+P(i.id)?.stock[i.size]||0)>=i.q);save()}
+  route(true);
+ }catch(e){console.warn('Modo demo',e)}
+})();
 }
 </script>
 </body>
