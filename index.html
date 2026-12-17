@@ -29,7 +29,7 @@
 <link rel="preload" as="image" href="img/vestido-lunares.webp" type="image/webp" fetchpriority="high">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
-{"@type":"ClothingStore","@id":"https://corretta.store/#tienda","name":"Corretta","url":"https://corretta.store/","logo":"https://corretta.store/img/logo.png","image":"https://corretta.store/img/og-corretta.jpg","description":"Tienda online de vestidos y tops de verano para mujer, con envío en Lima.","priceRange":"S/ 35 - S/ 85","currenciesAccepted":"PEN","areaServed":{"@type":"City","name":"Lima"},"address":{"@type":"PostalAddress","addressLocality":"Lima","addressCountry":"PE"}},
+{"@type":"ClothingStore","@id":"https://corretta.store/#tienda","name":"Corretta","url":"https://corretta.store/","logo":"https://corretta.store/img/logo.png","image":"https://corretta.store/img/og-corretta.jpg","description":"Tienda online de vestidos y tops de verano para mujer, con envío en Lima.","priceRange":"S/ 35 - S/ 85","currenciesAccepted":"PEN","areaServed":{"@type":"City","name":"Lima"},"sameAs":["https://www.instagram.com/corretta.pe/"],"address":{"@type":"PostalAddress","addressLocality":"Lima","addressCountry":"PE"}},
 {"@type":"WebSite","@id":"https://corretta.store/#web","url":"https://corretta.store/","name":"Corretta","inLanguage":"es-PE","publisher":{"@id":"https://corretta.store/#tienda"}},
 {"@type":"ItemList","name":"Colección verano Corretta","itemListElement":[
 {"@type":"ListItem","position":1,"item":{"@type":"Product","name":"Vestido Strapless Lunares","image":"https://corretta.store/img/vestido-lunares.jpg","description":"Vestido strapless largo con cuerpo fruncido elástico y falda con volante. Liviano, ideal para playa y ciudad.","color":"Blanco con lunares negros","category":"Vestidos","brand":{"@type":"Brand","name":"Corretta"},"offers":{"@type":"Offer","price":"85.00","priceCurrency":"PEN","availability":"https://schema.org/InStock","url":"https://corretta.store/"}}},
@@ -64,8 +64,8 @@ input,select,textarea{font-size:16px;min-height:44px;padding:8px 12px;border:1px
 .bar{background:var(--bg);color:var(--mut);border-bottom:1px solid var(--line);letter-spacing:.08em;text-transform:uppercase;font-size:11px;text-align:center;font-size:14px;padding:8px 16px}
 header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
 header .wrap{display:flex;align-items:center;gap:20px;min-height:84px}
-.logo{font-family:Inter,sans-serif;font-weight:500;font-size:34px;letter-spacing:.01em;text-transform:uppercase;text-decoration:none;color:var(--ink)}.logo img{height:42px;width:auto;display:block}@media(max-width:900px){.logo img{height:34px}}.slash{color:var(--line);font-size:28px;font-weight:300}
-nav.main{display:flex;gap:2px;flex-wrap:wrap;align-items:center;margin-right:auto}nav.main i{color:var(--line);font-style:normal}.util{display:flex;align-items:center;gap:4px}.util i{color:var(--mut);font-style:normal;font-size:10px}
+.logo{font-family:Inter,sans-serif;font-weight:500;font-size:34px;letter-spacing:.01em;text-transform:uppercase;text-decoration:none;color:var(--ink)}.logo img{height:58px;width:auto;display:block}@media(max-width:900px){.logo img{height:46px}}.slash{color:var(--line);font-size:28px;font-weight:300}
+nav.main{display:flex;gap:2px;flex-wrap:wrap;align-items:center;margin-right:auto}nav.main i{color:var(--line);font-style:normal}.util{display:flex;align-items:center;gap:4px}.util a,.util button{white-space:nowrap;flex-shrink:0}@media(max-width:480px){.util a,.util button{padding-left:6px!important;padding-right:6px!important}}@media(max-width:400px){.logo img{height:40px}header .wrap{gap:12px}}.util i{color:var(--mut);font-style:normal;font-size:10px}
 nav a,.util a,.util button{text-transform:uppercase;letter-spacing:.06em;font-size:13px;font-weight:500}nav a,.ico,.util a,.util button{color:var(--ink);text-decoration:none;padding:10px 10px;font-size:15px;border:0;background:none;min-height:44px;display:inline-flex;align-items:center;gap:6px}
 nav a[aria-current=page]{box-shadow:inset 0 -1px var(--ink)}
 .ico svg{width:20px;height:20px}
@@ -74,11 +74,11 @@ nav a[aria-current=page]{box-shadow:inset 0 -1px var(--ink)}
 </style>
 <div class="bar">Piloto Corretta · pagos con Culqi en modo prueba, no se realizan cobros reales</div>
 <header><div class="wrap">
-<a class="logo" href="#tienda" aria-label="Corretta, inicio"><img src="img/logo.png" alt="Corretta" width="168" height="42"></a><span class="slash">/</span>
+<a class="logo" href="#tienda" aria-label="Corretta, inicio"><img src="img/logo-lima.svg" alt="Corretta Lima" width="160" height="58"></a><span class="slash">/</span>
 <nav class="main">
 <a href="#tienda" data-v="tienda">Nuevo</a><i>/</i><a href="#tienda" data-cat="Vestidos">Vestidos</a><i>/</i><a href="#tienda" data-cat="Tops">Tops</a><i>/</i><a href="#backstore" data-v="backstore">Backstore</a>
 </nav>
-<div class="util"><a class="hideS" href="#favoritos">Favoritos<span id="favN"></span></a><i>•</i><a href="#cuenta">Cuenta</a><i>•</i><button class="ico" id="cartBtn" style="border:0;padding:0 10px">Bolsa (<span id="cartN">0</span>)</button></div>
+<div class="util"><a class="hideS" href="#favoritos">Favoritos<span id="favN"></span></a><i>•</i><a href="#cuenta">Cuenta</a><i>•</i><a class="ico" href="https://www.instagram.com/corretta.pe/" target="_blank" rel="noopener" aria-label="Instagram de Corretta (@corretta.pe)" title="@corretta.pe"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg></a><i>•</i><button class="ico" id="cartBtn" style="border:0;padding:0 10px">Bolsa (<span id="cartN">0</span>)</button></div>
 </div></header>
 
 <main>
@@ -200,7 +200,7 @@ footer .wrap{display:flex;gap:24px;flex-wrap:wrap;justify-content:space-between;
 footer a{color:var(--ink)}
 footer .logo{color:var(--ink);font-size:26px;margin:0}
 </style>
-<footer><div class="wrap"><img src="img/logo.png" alt="Corretta" width="176" height="44" loading="lazy" style="height:44px;width:auto;display:block"><span>Lima, Perú · Prototipo piloto, fotos y stock de ejemplo</span><a href="#backstore">Ir al backstore</a></div></footer>
+<footer><div class="wrap"><img src="img/logo-lima.svg" alt="Corretta Lima" width="166" height="60" loading="lazy" style="height:60px;width:auto;display:block"><span>Lima, Perú · Prototipo piloto, fotos y stock de ejemplo</span><a href="https://www.instagram.com/corretta.pe/" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:8px;text-decoration:none"><span style="width:20px;height:20px;display:inline-flex"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg></span>@corretta.pe</a><a href="#backstore">Ir al backstore</a></div></footer>
 
 <!-- DRAWERS / MODALS -->
 <style>
