@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://corretta-piloto.vercel.app/sitemap.xml
+Sitemap: https://corretta.store/sitemap.xml
