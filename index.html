@@ -65,7 +65,7 @@ input,select,textarea{font-size:16px;min-height:44px;padding:8px 12px;border:1px
 header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
 header .wrap{display:flex;align-items:center;gap:20px;min-height:84px}
 .logo{font-family:Inter,sans-serif;font-weight:500;font-size:34px;letter-spacing:.01em;text-transform:uppercase;text-decoration:none;color:var(--ink)}.logo img{height:58px;width:auto;display:block}@media(max-width:900px){.logo img{height:46px}}.slash{color:var(--line);font-size:28px;font-weight:300}
-nav.main{display:flex;gap:2px;flex-wrap:wrap;align-items:center;margin-right:auto}nav.main i{color:var(--line);font-style:normal}.util{display:flex;align-items:center;gap:4px}.util a,.util button{white-space:nowrap;flex-shrink:0}@media(max-width:480px){.util a,.util button{padding-left:6px!important;padding-right:6px!important}}@media(max-width:400px){.logo img{height:40px}header .wrap{gap:12px}}.util i{color:var(--mut);font-style:normal;font-size:10px}
+nav.main{display:flex;gap:2px;flex-wrap:wrap;align-items:center;margin-right:auto}nav.main i{color:var(--line);font-style:normal}.util{display:flex;align-items:center;gap:4px}.util a,.util button{white-space:nowrap;flex-shrink:0}.menu-btn,nav.main .mob{display:none}.menu-btn{border:0;padding:0 8px 0 0;background:none;color:var(--ink)}.menu-btn:hover{background:none;color:var(--ink)}.menu-btn svg{width:26px;height:26px}@media(max-width:900px){.menu-btn{display:inline-flex;align-items:center}nav.main.open{display:flex;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;background:var(--bg);border-bottom:1px solid var(--line);padding:4px 20px 12px;box-shadow:0 12px 24px rgba(0,0,0,.06)}nav.main.open i{display:none}nav.main.open a{padding:14px 0;border-bottom:1px solid var(--line)}nav.main.open a:last-child{border-bottom:0}nav.main.open a[aria-current=page]{box-shadow:none;font-weight:600}}@media(max-width:480px){nav.main.open .mob{display:flex}}@media(max-width:480px){.util a,.util button{padding-left:6px!important;padding-right:6px!important}}@media(max-width:400px){.logo img{height:40px}header .wrap{gap:12px}}.util i{color:var(--mut);font-style:normal;font-size:10px}
 nav a,.util a,.util button{text-transform:uppercase;letter-spacing:.06em;font-size:13px;font-weight:500}nav a,.ico,.util a,.util button{color:var(--ink);text-decoration:none;padding:10px 10px;font-size:15px;border:0;background:none;min-height:44px;display:inline-flex;align-items:center;gap:6px}
 nav a[aria-current=page]{box-shadow:inset 0 -1px var(--ink)}
 .ico svg{width:20px;height:20px}
@@ -74,11 +74,11 @@ nav a[aria-current=page]{box-shadow:inset 0 -1px var(--ink)}
 </style>
 <div class="bar">Piloto Corretta · pagos con Culqi en modo prueba, no se realizan cobros reales</div>
 <header><div class="wrap">
-<a class="logo" href="#tienda" aria-label="Corretta, inicio"><img src="img/logo-lima.svg" alt="Corretta Lima" width="160" height="58"></a><span class="slash">/</span>
-<nav class="main">
-<a href="#tienda" data-v="tienda">Nuevo</a><i>/</i><a href="#tienda" data-cat="Vestidos">Vestidos</a><i>/</i><a href="#tienda" data-cat="Tops">Tops</a><i>/</i><a href="#nosotras" data-v="nosotras">Nosotras</a><i>/</i><a href="#backstore" data-v="backstore">Backstore</a>
+<button class="menu-btn" id="menuBtn" aria-label="Abrir menú" aria-expanded="false" aria-controls="mainNav"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button><a class="logo" href="#tienda" aria-label="Corretta, inicio"><img src="img/logo-lima.svg" alt="Corretta Lima" width="160" height="58"></a><span class="slash">/</span>
+<nav class="main" id="mainNav">
+<a href="#tienda" data-v="tienda">Nuevo</a><i>/</i><a href="#tienda" data-cat="Vestidos">Vestidos</a><i>/</i><a href="#tienda" data-cat="Tops">Tops</a><i>/</i><a href="#nosotras" data-v="nosotras">Nosotras</a><i>/</i><a href="#backstore" data-v="backstore">Backstore</a><a class="mob" href="#favoritos">Favoritos</a><a class="mob" href="#cuenta">Cuenta</a>
 </nav>
-<div class="util"><a class="hideS" href="#favoritos">Favoritos<span id="favN"></span></a><i>•</i><a href="#cuenta">Cuenta</a><i>•</i><a class="ico" href="https://www.instagram.com/corretta.pe/" target="_blank" rel="noopener" aria-label="Instagram de Corretta (@corretta.pe)" title="@corretta.pe"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg></a><i>•</i><button class="ico" id="cartBtn" style="border:0;padding:0 10px">Bolsa (<span id="cartN">0</span>)</button></div>
+<div class="util"><a class="hideS" href="#favoritos">Favoritos<span id="favN"></span></a><i>•</i><a class="hideS" href="#cuenta">Cuenta</a><i>•</i><a class="ico" href="https://www.instagram.com/corretta.pe/" target="_blank" rel="noopener" aria-label="Instagram de Corretta (@corretta.pe)" title="@corretta.pe"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg></a><i>•</i><button class="ico" id="cartBtn" style="border:0;padding:0 10px">Bolsa (<span id="cartN">0</span>)</button></div>
 </div></header>
 
 <main>
@@ -513,7 +513,11 @@ function route(keep){
  document.title=({tienda:'Corretta | Vestidos y tops de verano para mujer en Lima',nosotras:'Nosotras | Corretta Lima',favoritos:'Mis favoritos | Corretta',cuenta:'Mi cuenta | Corretta',checkout:'Checkout | Corretta',backstore:'Backstore | Corretta'})[v];
  if(!keep)window.scrollTo(0,0);counts();
 }
-addEventListener('hashchange',()=>{close();route()});
+addEventListener('hashchange',()=>{close();menu(false);route()});
+function menu(o){$('mainNav').classList.toggle('open',o);$('menuBtn').setAttribute('aria-expanded',o);$('menuBtn').setAttribute('aria-label',o?'Cerrar menú':'Abrir menú')}
+$('menuBtn').onclick=()=>menu(!$('mainNav').classList.contains('open'));
+$('mainNav').addEventListener('click',e=>{if(e.target.closest('a'))menu(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
 document.addEventListener('click',e=>{
  const t=e.target.closest('[data-open],[data-fav],[data-cat],[data-close]');if(!t)return;
  if(t.dataset.open)openProduct(t.dataset.open);
