@@ -17,8 +17,8 @@
 <p class="meta">Conforme al Código de Protección y Defensa del Consumidor, este establecimiento cuenta con un Libro de Reclamaciones a tu disposición.</p>
 
 <div class="box">
-<b>Proveedor:</b> <mark class="pend">[RAZÓN SOCIAL]</mark> · RUC <mark class="pend">[RUC]</mark><br>
-<b>Domicilio:</b> <mark class="pend">[DOMICILIO FISCAL]</mark><br>
+<b>Proveedor:</b> Alto Capitals S.A.C. · RUC 20614411873<br>
+<b>Domicilio:</b> Calle Tarata 278 Int. 71, Miraflores, Lima<br>
 <b>Tienda virtual:</b> corretta.store
 </div>
 
@@ -79,7 +79,7 @@ $('fRec').onsubmit=async e=>{
     if(!r.ok)throw new Error(j.error||'No pudimos registrar tu hoja.');
     f.reset();$('boxApoderado').hidden=true;msg.className='msg ok';
     msg.textContent='Registramos tu '+j.tipo.toLowerCase()+' N.° '+j.codigo+' el '+j.fecha+'. Te enviamos una copia a tu correo.';
-  }catch(err){msg.className='msg err';msg.textContent=err.message+' Si el problema sigue, escríbenos a [CORREO DE ATENCIÓN].'}
+  }catch(err){msg.className='msg err';msg.textContent=err.message+' Si el problema sigue, escríbenos a andres@altocapitals.com.'}
   finally{btn.disabled=false;btn.textContent='Enviar hoja de reclamación'}
 };
 </script>
