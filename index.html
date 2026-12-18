@@ -198,9 +198,10 @@ th{font-weight:500;color:var(--mut);font-size:14px}
 footer{background:var(--bg);color:var(--ink);padding:48px 0;border-top:1px solid var(--line);font-size:13px;text-transform:uppercase;letter-spacing:.06em}
 footer .wrap{display:flex;gap:24px;flex-wrap:wrap;justify-content:space-between;align-items:center}
 footer a{color:var(--ink)}
+footer .legal{display:flex;gap:8px 18px;flex-wrap:wrap}footer .lr{border:1px solid var(--ink);padding:6px 10px}
 footer .logo{color:var(--ink);font-size:26px;margin:0}
 </style>
-<footer><div class="wrap"><img src="img/logo.png" alt="Corretta" width="176" height="44" loading="lazy" style="height:44px;width:auto;display:block"><span>Lima, Perú · Prototipo piloto, fotos y stock de ejemplo</span><a href="#backstore">Ir al backstore</a></div></footer>
+<footer><div class="wrap"><img src="img/logo.png" alt="Corretta" width="176" height="44" loading="lazy" style="height:44px;width:auto;display:block"><span>Lima, Perú · Prototipo piloto, fotos y stock de ejemplo</span><nav class="legal"><a href="/terminos">Términos</a><a href="/privacidad">Privacidad</a><a href="/cambios-y-devoluciones">Cambios y devoluciones</a><a href="/libro-de-reclamaciones" class="lr">Libro de Reclamaciones</a></nav><a href="#backstore">Ir al backstore</a></div></footer>
 
 <!-- DRAWERS / MODALS -->
 <style>
@@ -378,6 +379,7 @@ function renderCo(){
  <label for="cAddr">Dirección</label><input id="cAddr" required autocomplete="street-address">
  <h3 style="margin-top:24px">Pago</h3>
  <p class="demo" style="margin:0">Pagas con tarjeta de crédito o débito, o con Yape, en la ventana segura de Culqi. Corretta no ve ni guarda los datos de tu tarjeta.${CFG.culqiMode==='Prueba'?' <b>Modo prueba:</b> no se realizan cobros reales.':''}</p>
+ <label style="display:flex;gap:10px;align-items:flex-start;margin-top:16px;font-size:14px;text-transform:none"><input type="checkbox" id="cTerms" required style="width:auto;min-height:0;margin-top:5px"><span>Acepto los <a href="/terminos" target="_blank" rel="noopener">Términos y condiciones</a> y la <a href="/privacidad" target="_blank" rel="noopener">Política de privacidad</a>.</span></label>
  <div class="msg" id="coMsg" role="alert"></div><button class="pri" id="payBtn" style="width:100%;margin-top:12px">Pagar ${money(sub()+del)}</button></form>
  <div class="sum"><h3 style="margin-bottom:8px">Resumen</h3>${S.cart.map(i=>{const p=P(i.id);return `<div class="li"><img src="${esc(p.img)}" alt=""><div>${esc(p.name)}<div class="demo">Talla ${i.size} · x${i.q}</div></div><div>${money(p.price*i.q)}</div></div>`}).join('')}
  <div class="tot" style="margin-top:12px"><span>Subtotal</span><span>${money(sub())}</span></div><div class="tot"><span>Delivery</span><span>${del?money(del):'Gratis'}</span></div>

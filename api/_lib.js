@@ -93,7 +93,7 @@ function orderHtml(o, intro) {
   </div>`;
 }
 
-async function sendMail({ to, subject, html, replyTo }) {
+export async function sendMail({ to, subject, html, replyTo }) {
   if (!env('RESEND_API_KEY')) return { skipped: true };
   const r = await fetch('https://api.resend.com/emails', {
     method: 'POST',
