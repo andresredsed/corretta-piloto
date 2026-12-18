@@ -48,6 +48,31 @@ export const SCHEMA = [
   `create index if not exists corretta_orders_created_idx on corretta_orders (created_at desc)`,
   `create index if not exists corretta_orders_email_idx on corretta_orders (email)`,
 
+  // Libro de Reclamaciones virtual: una fila por hoja, numeración correlativa.
+  `create table if not exists corretta_claims (
+    id            bigserial primary key,
+    created_at    timestamptz not null default now(),
+    nombre        text not null,
+    doc_tipo      text not null,
+    doc_num       text not null,
+    domicilio     text not null,
+    telefono      text not null,
+    correo        text not null,
+    menor         boolean not null default false,
+    apoderado     text,
+    bien_tipo     text not null check (bien_tipo in ('Producto','Servicio')),
+    pedido        text,
+    monto         numeric(10,2),
+    bien_desc     text not null,
+    tipo          text not null check (tipo in ('Reclamo','Queja')),
+    detalle       text not null,
+    solicitud     text not null,
+    copia_enviada boolean not null default false,
+    respuesta     text,
+    respondido_at timestamptz
+  )`,
+  `create index if not exists corretta_claims_created_idx on corretta_claims (created_at desc)`,
+
   // Marca un pedido como pagado y descuenta stock en una sola transacción.
   // Si el pedido ya no está pendiente, no hace nada (evita doble descuento).
   `create or replace function corretta_mark_paid(p_order bigint, p_charge text, p_method text)

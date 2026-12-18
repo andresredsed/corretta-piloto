@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Libro de Reclamaciones | Corretta</title>
+<meta name="description" content="Libro de Reclamaciones virtual de Corretta (corretta.store), conforme al Código de Protección y Defensa del Consumidor.">
+<link rel="canonical" href="https://corretta.store/libro-de-reclamaciones">
+<meta name="robots" content="index,follow">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="stylesheet" href="/legal.css">
+</head>
+<body>
+<header><div class="wrap"><a href="/"><img src="/img/logo.png" alt="Corretta" width="160" height="40"></a><a href="/">Volver a la tienda</a></div></header>
+<main><div class="wrap">
+<h1>Libro de Reclamaciones</h1>
+<p class="meta">Conforme al Código de Protección y Defensa del Consumidor, este establecimiento cuenta con un Libro de Reclamaciones a tu disposición.</p>
+
+<div class="box">
+<b>Proveedor:</b> Alto Capitals S.A.C. · RUC 20614411873<br>
+<b>Domicilio:</b> Calle Tarata 278 Int. 71, Miraflores, Lima<br>
+<b>Tienda virtual:</b> corretta.store
+</div>
+
+<form id="fRec" novalidate>
+<h2>1. Identificación del consumidor reclamante</h2>
+<label for="nombre">Nombres y apellidos *</label><input id="nombre" name="nombre" required maxlength="120" autocomplete="name">
+<div class="row2">
+<div><label for="docTipo">Tipo de documento *</label><select id="docTipo" name="docTipo"><option>DNI</option><option>Carné de extranjería</option><option>Pasaporte</option><option>RUC</option></select></div>
+<div><label for="docNum">Número de documento *</label><input id="docNum" name="docNum" required maxlength="15"></div>
+</div>
+<label for="domicilio">Domicilio *</label><input id="domicilio" name="domicilio" required maxlength="200" autocomplete="street-address">
+<div class="row2">
+<div><label for="telefono">Teléfono *</label><input id="telefono" name="telefono" required maxlength="20" inputmode="tel" autocomplete="tel"></div>
+<div><label for="correo">Correo electrónico *</label><input id="correo" name="correo" type="email" required maxlength="160" autocomplete="email"></div>
+</div>
+<div class="chk"><input type="checkbox" id="menor" name="menor"><label for="menor" style="margin:0">Soy menor de edad</label></div>
+<div id="boxApoderado" hidden><label for="apoderado">Nombre del padre, madre o representante *</label><input id="apoderado" name="apoderado" maxlength="120"></div>
+
+<h2>2. Identificación del bien contratado</h2>
+<div class="row2">
+<div><label for="bienTipo">Tipo *</label><select id="bienTipo" name="bienTipo"><option>Producto</option><option>Servicio</option></select></div>
+<div><label for="pedido">N.° de pedido (si lo tienes)</label><input id="pedido" name="pedido" maxlength="20" inputmode="numeric"></div>
+</div>
+<label for="monto">Monto reclamado (S/)</label><input id="monto" name="monto" inputmode="decimal" maxlength="12">
+<label for="bienDesc">Descripción del producto o servicio *</label><input id="bienDesc" name="bienDesc" required maxlength="300">
+
+<h2>3. Detalle de la reclamación y pedido del consumidor</h2>
+<label for="tipo">Tipo *</label>
+<select id="tipo" name="tipo"><option value="Reclamo">Reclamo: disconformidad relacionada con los productos o servicios</option><option value="Queja">Queja: disconformidad no relacionada con los productos o servicios, o malestar respecto a la atención</option></select>
+<label for="detalle">Detalle *</label><textarea id="detalle" name="detalle" required maxlength="3000"></textarea>
+<label for="solicitud">Pedido del consumidor *</label><textarea id="solicitud" name="solicitud" required maxlength="1500"></textarea>
+
+<input class="hp" type="text" id="web" name="web" tabindex="-1" autocomplete="off" aria-hidden="true">
+<div class="chk"><input type="checkbox" id="acepto" required><label for="acepto" style="margin:0">Acepto que la respuesta a mi reclamo o queja se envíe al correo que indiqué. Mis datos se usan solo para atender este reclamo, según la <a href="/privacidad">Política de privacidad</a>.</label></div>
+<button id="enviar">Enviar hoja de reclamación</button>
+<div class="msg" id="msg" role="alert"></div>
+</form>
+
+<div class="box small">
+<p><b>Reclamo:</b> disconformidad relacionada con los productos o servicios. <b>Queja:</b> disconformidad no relacionada con los productos o servicios, o malestar o descontento respecto a la atención al público.</p>
+<p>La formulación del reclamo no impide acudir a otras vías de solución de controversias ni es requisito previo para interponer una denuncia ante el Indecopi.</p>
+<p>El proveedor debe dar respuesta al reclamo o queja en un plazo no mayor a quince (15) días hábiles improrrogables.</p>
+<p>Al enviar la hoja, recibirás una copia en tu correo con su número correlativo y la fecha de presentación.</p>
+</div>
+</div></main>
+<footer><div class="wrap"><a href="/terminos">Términos y condiciones</a><a href="/privacidad">Política de privacidad</a><a href="/cambios-y-devoluciones">Cambios y devoluciones</a><a href="/libro-de-reclamaciones">Libro de Reclamaciones</a></div></footer>
+<script>
+const $=id=>document.getElementById(id);
+$('menor').onchange=()=>{$('boxApoderado').hidden=!$('menor').checked;$('apoderado').required=$('menor').checked};
+$('fRec').onsubmit=async e=>{
+  e.preventDefault();const f=e.target,msg=$('msg'),btn=$('enviar');msg.className='msg';msg.textContent='';
+  if(!f.checkValidity()){msg.className='msg err';msg.textContent='Completa los campos obligatorios (*) y acepta el envío de la respuesta a tu correo.';f.reportValidity();return}
+  const d=Object.fromEntries(new FormData(f));d.menor=$('menor').checked;
+  btn.disabled=true;btn.textContent='Enviando…';
+  try{
+    const r=await fetch('/api/reclamo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(j.error||'No pudimos registrar tu hoja.');
+    f.reset();$('boxApoderado').hidden=true;msg.className='msg ok';
+    msg.textContent='Registramos tu '+j.tipo.toLowerCase()+' N.° '+j.codigo+' el '+j.fecha+'. Te enviamos una copia a tu correo.';
+  }catch(err){msg.className='msg err';msg.textContent=err.message+' Si el problema sigue, escríbenos a andres@altocapitals.com.'}
+  finally{btn.disabled=false;btn.textContent='Enviar hoja de reclamación'}
+};
+</script>
+</body>
+</html>
