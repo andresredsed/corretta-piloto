@@ -25,3 +25,5 @@ button:disabled{opacity:.5}
 .msg{margin-top:12px;font-weight:500}.msg.ok{color:var(--ok)}.msg.err{color:var(--pop)}
 .hp{position:absolute;left:-9999px}
 .small{font-size:13px;color:var(--mut)}
+.hoja{font-size:13px;color:var(--mut);border-left:3px solid var(--ink);padding-left:10px}
+@media print{header,footer,#fRec,.box.small,.meta,#copia button{display:none!important}main{padding:0}#copia{border:0}}

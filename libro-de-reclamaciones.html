@@ -23,6 +23,7 @@
 </div>
 
 <form id="fRec" novalidate>
+<p class="hoja"><b>Hoja de reclamación virtual</b> · Fecha: <span id="hoy"></span> · N.° correlativo: se asigna al enviar</p>
 <h2>1. Identificación del consumidor reclamante</h2>
 <label for="nombre">Nombres y apellidos *</label><input id="nombre" name="nombre" required maxlength="120" autocomplete="name">
 <div class="row2">
@@ -52,10 +53,12 @@
 <label for="solicitud">Pedido del consumidor *</label><textarea id="solicitud" name="solicitud" required maxlength="1500"></textarea>
 
 <input class="hp" type="text" id="web" name="web" tabindex="-1" autocomplete="off" aria-hidden="true">
-<div class="chk"><input type="checkbox" id="acepto" required><label for="acepto" style="margin:0">Acepto que la respuesta a mi reclamo o queja se envíe al correo que indiqué. Mis datos se usan solo para atender este reclamo, según la <a href="/privacidad">Política de privacidad</a>.</label></div>
+<div class="chk"><input type="checkbox" id="acepto" name="conforme" required><label for="acepto" style="margin:0">Declaro que los datos consignados son verdaderos y que estoy conforme con el contenido de esta hoja de reclamación. Esta casilla reemplaza mi firma. *</label></div>
+<p class="small">Recibirás una copia de la hoja y la respuesta en el correo que indiques. Tus datos se usan solo para atender tu reclamo o queja, según la <a href="/privacidad">Política de privacidad</a>.</p>
 <button id="enviar">Enviar hoja de reclamación</button>
 <div class="msg" id="msg" role="alert"></div>
 </form>
+<div id="copia" class="box" hidden></div>
 
 <div class="box small">
 <p><b>Reclamo:</b> disconformidad relacionada con los productos o servicios. <b>Queja:</b> disconformidad no relacionada con los productos o servicios, o malestar o descontento respecto a la atención al público.</p>
@@ -64,9 +67,11 @@
 <p>Al enviar la hoja, recibirás una copia en tu correo con su número correlativo y la fecha de presentación.</p>
 </div>
 </div></main>
-<footer><div class="wrap"><a href="/terminos">Términos y condiciones</a><a href="/privacidad">Política de privacidad</a><a href="/cambios-y-devoluciones">Cambios y devoluciones</a><a href="/libro-de-reclamaciones">Libro de Reclamaciones</a></div></footer>
+<footer><div class="wrap"><a href="/terminos">Términos y condiciones</a><a href="/privacidad">Política de privacidad</a><a href="/cambios-y-devoluciones">Cambios y devoluciones</a><a href="/libro-de-reclamaciones">Libro de Reclamaciones</a><a href="https://www.instagram.com/corretta.pe/" target="_blank" rel="noopener">Instagram @corretta.pe</a><a href="https://wa.me/51978721933" target="_blank" rel="noopener">WhatsApp 978 721 933</a></div></footer>
 <script>
 const $=id=>document.getElementById(id);
+$('hoy').textContent=new Date().toLocaleDateString('es-PE',{timeZone:'America/Lima',dateStyle:'long'});
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 $('menor').onchange=()=>{$('boxApoderado').hidden=!$('menor').checked;$('apoderado').required=$('menor').checked};
 $('fRec').onsubmit=async e=>{
   e.preventDefault();const f=e.target,msg=$('msg'),btn=$('enviar');msg.className='msg';msg.textContent='';
@@ -77,11 +82,20 @@ $('fRec').onsubmit=async e=>{
     const r=await fetch('/api/reclamo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});
     const j=await r.json().catch(()=>({}));
     if(!r.ok)throw new Error(j.error||'No pudimos registrar tu hoja.');
-    f.reset();$('boxApoderado').hidden=true;msg.className='msg ok';
+    showCopy(d,j);f.reset();$('boxApoderado').hidden=true;msg.className='msg ok';
     msg.textContent='Registramos tu '+j.tipo.toLowerCase()+' N.° '+j.codigo+' el '+j.fecha+'. Te enviamos una copia a tu correo.';
   }catch(err){msg.className='msg err';msg.textContent=err.message+' Si el problema sigue, escríbenos a andres@altocapitals.com.'}
   finally{btn.disabled=false;btn.textContent='Enviar hoja de reclamación'}
 };
+function showCopy(d,j){
+const r=(k,v)=>'<tr><td><b>'+k+'</b></td><td>'+(esc(v)||'—')+'</td></tr>';
+$('copia').innerHTML='<h2 style="margin-top:0">Hoja de reclamación N.° '+esc(j.codigo)+'</h2><p class="small">Fecha: '+esc(j.fecha)+' · Alto Capitals S.A.C. · RUC 20614411873 · Calle Tarata 278 Int. 71, Miraflores, Lima · corretta.store</p><table>'
++r('Consumidor',d.nombre)+r('Documento',d.docTipo+' '+d.docNum)+r('Domicilio',d.domicilio)+r('Teléfono',d.telefono)+r('Correo',d.correo)+(d.menor?r('Padre, madre o representante',d.apoderado):'')
++r('Bien contratado',d.bienTipo)+r('N.° de pedido',d.pedido)+r('Monto reclamado',d.monto?'S/ '+d.monto:'')+r('Descripción',d.bienDesc)+r('Tipo',j.tipo)+r('Detalle',d.detalle)+r('Pedido del consumidor',d.solicitud)
++r('Conformidad del consumidor','Declarada en el formulario (reemplaza la firma)')+r('Observaciones y acciones adoptadas por el proveedor','')
++'</table><button type="button" onclick="window.print()">Imprimir o guardar en PDF</button>';
+$('copia').hidden=false;$('copia').scrollIntoView({behavior:'smooth'});
+}
 </script>
 </body>
 </html>

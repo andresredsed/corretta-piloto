@@ -14,6 +14,7 @@ export default async function handler(req, res) {
   let b;
   try { b = await readBody(req); } catch { return json(res, 400, { error: 'Solicitud inválida' }); }
   if (b.web) return json(res, 400, { error: 'Solicitud inválida' }); // campo trampa para bots
+  if (!b.conforme) return json(res, 400, { error: 'Marca la declaración de conformidad, que reemplaza tu firma.' });
 
   const str = (v, max) => String(v ?? '').trim().slice(0, max);
   const c = {
@@ -67,12 +68,13 @@ function sheetHtml(c) {
   return `<div style="font-family:Arial,Helvetica,sans-serif;max-width:620px;margin:auto;color:#141414">
   <p style="font-size:22px;font-style:italic;margin:0 0 8px">Corretta</p>
   <h2 style="font-size:18px;margin:0 0 4px">Hoja de reclamación N.° ${esc(c.codigo)}</h2>
-  <p style="margin:0 0 16px;color:#77736c">Fecha: ${esc(c.fecha)} · Tienda virtual corretta.store</p>
+  <p style="margin:0 0 16px;color:#77736c">Fecha: ${esc(c.fecha)} · Proveedor: Alto Capitals S.A.C. · RUC 20614411873 · Calle Tarata 278 Int. 71, Miraflores, Lima · Tienda virtual corretta.store</p>
   <table style="width:100%;border-collapse:collapse;font-size:14px">
   ${row('1. Consumidor', c.nombre)}${row('Documento', c.doc_tipo + ' ' + c.doc_num)}${row('Domicilio', c.domicilio)}
   ${row('Teléfono', c.telefono)}${row('Correo', c.correo)}${c.menor ? row('Padre, madre o representante', c.apoderado) : ''}
   ${row('2. Bien contratado', c.bien_tipo)}${row('N.° de pedido', c.pedido)}${row('Monto reclamado', c.monto == null ? '' : 'S/ ' + Number(c.monto).toFixed(2))}
   ${row('Descripción', c.bien_desc)}${row('3. Tipo', c.tipo)}${row('Detalle', c.detalle)}${row('Pedido del consumidor', c.solicitud)}
+  ${row('Conformidad del consumidor', 'Declarada en el formulario (reemplaza la firma)')}${row('4. Observaciones y acciones adoptadas por el proveedor', '')}
   </table>
   <p style="font-size:13px;color:#77736c">El proveedor debe dar respuesta al reclamo o queja en un plazo no mayor a quince (15) días hábiles improrrogables. La formulación del reclamo no impide acudir a otras vías de solución de controversias ni es requisito previo para interponer una denuncia ante el Indecopi.</p>
   </div>`;
