@@ -8,4 +8,20 @@
     <image:image><image:loc>https://corretta.store/img/top-floral.jpg</image:loc></image:image>
     <image:image><image:loc>https://corretta.store/img/top-lunares-navy.jpg</image:loc></image:image>
   </url>
+  <url>
+    <loc>https://corretta.store/terminos</loc>
+    <lastmod>2026-12-18</lastmod>
+  </url>
+  <url>
+    <loc>https://corretta.store/privacidad</loc>
+    <lastmod>2026-12-18</lastmod>
+  </url>
+  <url>
+    <loc>https://corretta.store/cambios-y-devoluciones</loc>
+    <lastmod>2026-12-18</lastmod>
+  </url>
+  <url>
+    <loc>https://corretta.store/libro-de-reclamaciones</loc>
+    <lastmod>2026-12-18</lastmod>
+  </url>
 </urlset>
